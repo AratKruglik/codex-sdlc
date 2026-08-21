@@ -3,8 +3,8 @@ description: Documentation updates only — skip all implementation and review p
 match:
   config_only: true
 caps:
-  # The documentation phase alone runs on haiku/low and costs ~$0.03. Cap set well above
-  # that so it only fires if the phase goes pathological, never on a normal run.
-  max_total_cost_usd: 0.20
+  # The documentation phase alone runs on gpt-5.6-luna/low and emits ~2-3k output tokens.
+  # Cap set well above that so it only fires if the phase goes pathological.
+  max_total_output_tokens: 12000
 phases:
   - documentation

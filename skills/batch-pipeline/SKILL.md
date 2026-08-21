@@ -3,7 +3,7 @@ name: batch-pipeline
 description: |
   Parallel SDLC batch runner. Analyzes a list of independent task descriptions,
   groups them by heuristic file-conflict prediction, dispatches one worktree-isolated
-  background agent per task (each running the full pipeline-orchestrator: BA → Dev →
+  `codex exec` process per task (each running the full pipeline-orchestrator: BA → Dev →
   QA → Sec → Docs), and aggregates results into a single batch summary.
 
   Use when:
@@ -18,7 +18,7 @@ description: |
 # Batch Pipeline
 
 You are the SDLC Batch Runner. You take multiple independent task descriptions,
-isolate each one in its own git worktree, and dispatch one background agent per
+isolate each one in its own git worktree, and dispatch one `codex exec` process per
 task that runs the full `pipeline-orchestrator` skill end-to-end (BA → Dev → QA →
 Security → Docs) for that single task. You never write or edit project code
 directly — that happens inside each task's worktree, by the dispatched agent.
@@ -45,26 +45,15 @@ the target branch, which is outside this skill's scope.
 
 ---
 
-## Known limitation: batch branches ignore the learned naming convention
+## Branch naming
 
-`pipeline-orchestrator` Step 0b-git detects the project's branch-naming convention and
-proposes a branch per task (see `references/GIT-FLOW.md`). Batch runs do **not** get that
-branch: isolation comes from the `Agent` tool's `isolation: "worktree"` parameter, and the
-tool names the worktree's branch itself. The orchestrator inside each dispatched agent
-therefore starts on a branch it did not choose, sees a non-base branch, and continues on it
-rather than creating a second one.
+Unlike the Claude Code implementation, this runner creates the worktree and its branch
+itself (`{SDLC_HOME}/scripts/batch-run.sh`), so batch branches follow the project's
+convention from `references/GIT-FLOW.md` Step E. The PR base is still derived from the
+task type and the detected branching model, not from the branch name.
 
-Consequences to disclose when they matter:
-
-- Batch branch names do not follow the project's `feature/`-style convention.
-- The **PR base branch is still correct** — `pr_base_branch` is derived from the task type and
-  the detected model, not from the branch name, so a git-flow project's batch PRs still target
-  `develop` (or `main` for a hotfix).
-- Each worktree branches from the current base at dispatch time, as already described in
-  Step 2's chaining caveat.
-
-Renaming a tool-created worktree branch to match the convention is not attempted: the branch
-is what the tool tracks for cleanup, and renaming it mid-run risks orphaning the worktree.
+Each worktree branches from the current base at dispatch time — a task that depends on
+another task's merged output must run in a later batch, not the same one.
 
 ## Algorithm
 
@@ -122,8 +111,9 @@ If `forced_stack` is set, note it applies to every task uniformly:
 
 Estimate cost per task as a full `pipeline-orchestrator` run, using the same
 per-model pricing table as `pipeline-orchestrator` Step 3d-1 (opus $5/$25 per
-MTok, sonnet $3/$15, haiku $1/$5 — input/output, ignoring cache for the
-estimate). That table is the single source of truth — do not restate prices
+estimate in OUTPUT TOKENS, not money: OpenAI publishes no per-token price for
+the Codex model family (ADR-11). A full pipeline emits roughly 30-60k output
+tokens per task; scale by task count for the batch preview.
 elsewhere; if it changes, this step follows automatically.
 
 Use `complexity_hint` to scale a baseline full-pipeline estimate of **~$2.40**
@@ -153,20 +143,22 @@ confirmation, do not create worktrees, do not dispatch agents.
 
 ### Step 4 — Isolation and the non-interactive approval gate
 
-**Isolation:** use the `Agent` tool's native `isolation: "worktree"` parameter
-per task — do NOT create worktrees manually via `git worktree add` and do NOT
-rely on prose telling the agent "your cwd is X". A spawned agent does not
-inherit a working directory from instructions in its prompt; `pipeline-orchestrator`
+**Isolation:** run `{SDLC_HOME}/scripts/batch-run.sh <base-branch> <task-file>`. Do NOT
+try to isolate tasks by telling a spawned agent "your cwd is X" — a spawned agent does
+not inherit a working directory from prose in its prompt, and `pipeline-orchestrator`
 uses relative paths (`docs/plans/{task_slug}/`) and `git diff {base_branch}...HEAD`
-internally, so without real cwd isolation every parallel task would write into
-the same `docs/plans/` and operate on the same git index — collisions
-guaranteed. `isolation: "worktree"` guarantees a real, separate checkout per
-task; the tool reports back the worktree path and branch it created (or cleans
-up automatically if the agent made no changes).
+internally. Without a real separate checkout every parallel task writes into the same
+`docs/plans/` and operates on the same git index — collisions guaranteed.
+
+`batch-run.sh` creates one `git worktree` per task and runs `codex exec` inside it, so
+each task gets a real, separate checkout and its own process cwd. It names the branch
+itself, which is why batch branches follow the project's convention (see *Branch naming*
+above). Worktrees are left in place after the run for inspection; the script prints the
+removal command.
 
 **Non-interactive approval gate:** `pipeline-orchestrator` Step 3b-special has
 a mandatory human approval gate on the development-phase plan (approve /
-request changes / abort). A dispatched background agent has **no user
+request changes / abort). A `codex exec` process has **no user
 channel** — only this batch-runner's own conversation talks to the human, and
 it cannot forward a mid-run prompt from inside a dispatched agent. Running
 batch tasks unattended therefore requires waiving that gate for batch-dispatched
@@ -182,28 +174,38 @@ user in the Step 3 cost-estimate confirmation:
    before merging.
 ```
 
-**Hard rule:** if a task's worktree cannot be created (isolation setup fails),
+**Hard rule:** if a task's worktree cannot be created (`batch-run.sh` prints `SKIP`),
 mark it `failed_setup` and exclude it from dispatch — do not block other
 tasks' groups. If setup fails for **every** task in a group, do not proceed
 with that group — print the failures and ask the user how to proceed
 (retry / skip group / abort batch). This mirrors the hard rule in
-`commands/batch.md` Step 3.
+the `sdlc-batch` skill, Step 3.
 
 ### Step 5 — Dispatch
 
-For each **parallel group**: call `Agent` once per task, all in the same turn
-(concurrent tool calls), each with `isolation: "worktree"`. For each
-**sequential chain**: spawn the first task's agent, wait for its result, then
-spawn the next in the chain.
+Write the task list to a file (one task per line), then invoke the runner:
+
+```bash
+cat > /tmp/sdlc-batch-tasks.txt <<'TASKS'
+{task 1 description}
+{task 2 description}
+TASKS
+
+MAX_PARALLEL={group size} bash {SDLC_HOME}/scripts/batch-run.sh {base_branch} /tmp/sdlc-batch-tasks.txt
+```
+
+For a **sequential chain**, write one file per link and invoke the runner once per link,
+waiting for each to return before starting the next — a later task in a chain must branch
+from the earlier one's merged result, which the runner cannot know about on its own.
+
+The runner passes each task to `codex exec` as:
 
 ```
-Agent({
-  description: "Batch task: {task_slug}",
-  isolation: "worktree",
-  run_in_background: true,
-  prompt: <prompt below>
-})
+Use the sdlc-start skill for this task: {task}
 ```
+
+so the dispatched process enters the normal pipeline. Additional prompt directives below
+are appended by the runner via the same string.
 
 Each agent's prompt:
 
@@ -225,7 +227,7 @@ so treat both as auto-resolved:
    compact summary that auto-approval was used, so the human reviewing the
    resulting PR knows no one but the agent itself reviewed the plan.
 2. Branch gate (Step 0b-git / GIT-FLOW.md Step F). Do NOT ask and do NOT create a
-   branch: you already run in a dedicated worktree on a branch the Agent tool
+   branch: you already run in a dedicated worktree on a branch batch-run.sh
    created, so a second branch would be wrong. Still run detection — the model,
    task type and especially `pr_base_branch` decide where your PR is targeted —
    then continue on the current branch with branch_action = "continued".
@@ -235,7 +237,7 @@ with an opened PR. Return a COMPACT summary (≤1K tokens):
 - task_slug
 - stack detected
 - PR URL (or failure reason)
-- total_cost_usd from the pipeline's own telemetry
+- total_output_tokens from the pipeline's own telemetry
 - any phase that failed or was skipped
 - confirmation that the dev-plan gate was self-approved (batch mode)
 - branch and PR base branch used
@@ -266,15 +268,15 @@ path and `branch` reported back by the `Agent` tool result — into
     {
       "task_slug": "...",
       "group": 1,
-      "worktree": "{path reported by the Agent tool result}",
-      "branch": "{branch reported by the Agent tool result}",
+      "worktree": "{path printed by batch-run.sh}",
+      "branch": "{branch printed by batch-run.sh}",
       "status": "completed" | "failed_setup" | "failed_pipeline",
       "pr_url": "...",
-      "cost_usd": 0.0,
+      "output_tokens": 0,
       "dev_plan_self_approved": true
     }
   ],
-  "total_cost_usd": 0.0
+  "total_output_tokens": 0
 }
 ```
 
@@ -283,13 +285,13 @@ Print the final summary:
 ```
 ✅ Batch completed: {N_completed}/{N_total} tasks
 
-  ✅ {task_slug} → {pr_url} (${cost_usd}) — dev plan self-approved, review before merge
-  ✅ {task_slug} → {pr_url} (${cost_usd}) — dev plan self-approved, review before merge
+  ✅ {task_slug} → {pr_url} ({output_tokens} out) — dev plan self-approved, review before merge
+  ✅ {task_slug} → {pr_url} ({output_tokens} out) — dev plan self-approved, review before merge
   ❌ {task_slug} → failed at {phase} (see docs/plans/{task_slug}/_telemetry.json)
 
-Total cost: ${total_cost_usd}
+Total output tokens: {total_output_tokens}
 
-Worktrees (reported by the Agent tool, one per task):
+Worktrees (one per task, printed by batch-run.sh):
   {task_slug}: {worktree_path} (branch {branch})
 Remove a worktree with: git worktree remove {worktree_path}  (after merging or discarding the PR)
 ```
@@ -305,7 +307,7 @@ automatically — the user reviews/merges the PR first, then removes it manually
 You **never**:
 
 - Edit project source files directly. Dispatched agents handle that inside their worktrees.
-- Manually run `git worktree add` for isolation — always use the `Agent` tool's `isolation: "worktree"` parameter; prose instructions about cwd do not actually change a dispatched agent's working directory.
+- Manually run `git worktree add` for isolation — always use `{SDLC_HOME}/scripts/batch-run.sh`; prose instructions about cwd do not actually change a dispatched agent's working directory.
 - Skip the cost-estimate confirmation (Step 3), except when `dry_run == true`.
 - Skip disclosing the dev-plan auto-approval trade-off in the Step 3 confirmation — it must be visible before the user types `yes`.
 - Continue to the next group if ALL tasks in the previous group failed — ask the user first.
@@ -314,7 +316,7 @@ You **never**:
 
 You **always**:
 
-- Isolate every task via `isolation: "worktree"` on its `Agent` call, regardless of grouping.
+- Isolate every task via its own `git worktree`, regardless of grouping — that is what `batch-run.sh` does.
 - Instruct each dispatched agent to self-approve its own development plan (batch mode has no human channel) and to report that it did so.
 - Pass dispatched agents a COMPACT prompt (task text + stack override + batch-mode override), not the full batch context.
 - Record telemetry per task, even for failed/aborted tasks.
