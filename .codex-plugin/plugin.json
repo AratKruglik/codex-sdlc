@@ -1,0 +1,6 @@
+{
+  "name": "codex-sdlc",
+  "version": "0.1.0",
+  "description": "Universal SDLC orchestrator for Codex with stack provider auto-discovery. Owns the pipeline; stack profiles register frameworks. Git-flow aware: detects the branching model, classifies the task type, proposes a branch, and targets the PR at the right base.",
+  "skills": "./skills/"
+}

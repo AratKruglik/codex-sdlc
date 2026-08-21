@@ -1,0 +1,45 @@
+{
+  "_comment": "Codex hooks for codex-sdlc. Installed to $CODEX_HOME/hooks.json by scripts/install.sh, or merged into an existing hooks.json. SDLC_HOME is substituted at install time with the absolute repo path (port-ok) (Codex has no plugin-root env var — see 01-DECISIONS.md ADR-06).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash __SDLC_HOME__/hooks/enforce-agent-model.sh",
+            "timeout": 10,
+            "statusMessage": "SDLC: checking agent roster and model tier"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash __SDLC_HOME__/hooks/format-changed-file.sh",
+            "timeout": 30,
+            "async": true,
+            "statusMessage": "SDLC: formatting changed file"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash __SDLC_HOME__/hooks/record-phase-telemetry.sh",
+            "timeout": 10,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
