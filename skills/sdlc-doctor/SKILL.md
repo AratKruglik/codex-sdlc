@@ -44,7 +44,30 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
    - Any `[agents.<name>]` entry in `config.toml` whose `config_file` points at a path that
      no longer exists — a stale registration silently falls back to the default role.
 
-6. **Check for local-agent shadowing and a stale run marker.**
+6. **Check MCP runtime resolution.** Only runs when the active stack profile declares an
+   MCP server whose command is one of this repo's launchers (currently `laravel-boost`).
+
+   A launcher exists because Codex MCP config is static TOML while the answer — Sail vs
+   plain compose vs Herd vs system PHP, and where the app root lives inside a container —
+   is a property of the project. That makes it the one part of the setup that can silently
+   resolve to something surprising, so report it explicitly:
+
+   ```bash
+   bash {SDLC_HOME}/scripts/laravel-boost-launcher.sh --explain
+   ```
+
+   Report the resolved command and the reason. Flag these cases:
+
+   - **Non-zero exit** — no runtime could be determined. The pipeline still works (agents
+     fall back to running artisan through Bash), but the Artisan-aware tools are gone. Show
+     the `mcp.laravel_boost.command` override snippet from the launcher's own error output.
+   - **`laravel/boost` missing from `composer.json`** — the server will start and then fail.
+   - **Resolved to `docker compose` while `vendor/bin/sail` exists** — should not happen;
+     it means the compose file names a PHP service that Sail does not manage.
+   - **Resolved via an override** — say so. An override that outlived the setup it was
+     written for is a common cause of "the MCP tools stopped working".
+
+7. **Check for local-agent shadowing and a stale run marker.**
 
    - **Shadowing.** `Glob <repo>/.codex/agents/*.toml` and `$CODEX_HOME/agents/*.toml`.
      For each file whose basename (minus `.toml`) matches a role named by the active
@@ -64,7 +87,7 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
    This step reads the filesystem only — it changes nothing.
 
-7. **Check the git branching model.** Run `{SDLC_HOME}/scripts/detect-git-flow.sh` and report what `$sdlc-start` would decide. Always run it **fresh** — never read the cache for this report. A doctor that echoes a stale cache cannot diagnose a stale cache.
+8. **Check the git branching model.** Run `{SDLC_HOME}/scripts/detect-git-flow.sh` and report what `$sdlc-start` would decide. Always run it **fresh** — never read the cache for this report. A doctor that echoes a stale cache cannot diagnose a stale cache.
 
    Report:
 

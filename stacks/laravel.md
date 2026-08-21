@@ -115,4 +115,10 @@ The `laravel-boost` MCP server provides Artisan-aware tools (`mcp__laravel-boost
 
 **Detection:** if `laravel/boost` appears in `composer.json` `require-dev`, the server is likely installed. Wiring is manual — see `mcp.json` for the fragment to merge into the project's `.mcp.json`.
 
-**Graceful degradation:** agents fall back to `php artisan …` (or `docker compose exec -T app php artisan …`) when Boost MCP tools are unavailable.
+**Runtime detection:** the Boost MCP server is launched through
+`scripts/laravel-boost-launcher.sh`, which resolves Sail / docker compose / Herd /
+system PHP per project and finds artisan inside the container rather than assuming
+`/var/www`. Override with `mcp.laravel_boost.command` in `.codex/sdlc.local.yaml`.
+
+**Graceful degradation:** agents fall back to `php artisan …` (or the project's own
+runner from `phase_command_overrides`) when Boost MCP tools are unavailable.

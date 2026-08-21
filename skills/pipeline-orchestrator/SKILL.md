@@ -473,6 +473,7 @@ If present — `Read` and parse it. Recognized top-level keys:
 | `skip_phases` | array of strings | Phase names to remove from the canonical order in 1c. |
 | `convention_skills_extra` | array of strings | APPENDS to `convention_skills`. |
 | `git` | object | **Already consumed by Step 0b-git** — recognized here so it is not reported as an unknown key. Do not re-apply it; the branch decision is settled by now. Shape documented in `references/GIT-FLOW.md` Step A-1. |
+| `mcp` | object | Per-server runtime overrides, consumed by that server's launcher script rather than by this skill. Recognized here so it is not reported as an unknown key. Currently: `mcp.laravel_boost.command`. |
 | `agent_overrides` | object (phase → agent name) | Deliberately dispatch a different agent for that phase — e.g. a project-local `.codex/agents/{name}.toml`. **REPLACES** `EFFECTIVE_PROFILE.agents_per_phase[phase]` for that phase and is added to the Step 2 run-marker `roster`, so the `enforce-agent-model.sh` PreToolUse hook allows it. Without this key, a project-local agent is off-roster for the run and the hook denies it — see Step 2 and Step 3c. |
 
 **Example `sdlc.local.yaml`:**
@@ -483,6 +484,11 @@ post_pipeline_checks:
   - ./vendor/bin/pint --test
   - ./vendor/bin/pest
   - php artisan route:list
+
+mcp:
+  laravel_boost:
+    # How to run artisan in THIS project. Overrides the launcher's autodetection.
+    command: "ddev exec php artisan boost:mcp"
 
 phase_command_overrides:
   development:

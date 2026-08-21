@@ -1,13 +1,30 @@
 # Laravel Boost MCP — Artisan-aware tools for the laravel_architect and
-# artisan_specialist roles. Merge into $CODEX_HOME/config.toml, or reference
-# from the roles' own mcp_servers key.
+# artisan_specialist roles. Merge into $CODEX_HOME/config.toml, or into the
+# project's .codex/config.toml.
+#
+# The command is a launcher, not a fixed runtime, because "how do I run artisan
+# here" is a property of the PROJECT, not of the machine — Sail, plain docker
+# compose, Herd and system PHP are all normal, and the app root inside a
+# container is not always /var/www. Codex MCP config is static TOML with no
+# conditionals, so the resolution happens in the script.
+#
+# Resolution order (scripts/laravel-boost-launcher.sh):
+#   1. mcp.laravel_boost.command in <project>/.codex/sdlc.local.yaml
+#   2. $SDLC_ARTISAN_RUNNER
+#   3. vendor/bin/sail
+#   4. docker compose service that actually carries PHP
+#   5. herd
+#   6. system php
+#
+# Inspect what it resolves to in a given project:
+#   bash scripts/laravel-boost-launcher.sh --explain
 #
 # Requires laravel/boost in the project (composer require laravel/boost --dev).
-# Non-Docker setup: command = "php", args = ["artisan", "boost:mcp"]
+# Without this server the pipeline still works: agents run artisan through Bash.
 
 [mcp_servers.laravel-boost]
-command = "docker"
-args = ["compose", "exec", "-T", "app", "php", "/var/www/artisan", "boost:mcp"]
+command = "bash"
+args = ["__SDLC_HOME__/scripts/laravel-boost-launcher.sh"]
 enabled = true
-startup_timeout_sec = 20
+startup_timeout_sec = 30
 default_tools_approval_mode = "prompt"

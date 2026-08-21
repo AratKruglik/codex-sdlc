@@ -28,7 +28,7 @@ say "  SKILLS_ROOT: $SKILLS_ROOT"
 say ""
 
 # ── 1. agent roles ──────────────────────────────────────────────────────────
-say "1/5 agent roles -> $CODEX_HOME/agents/"
+say "1/6 agent roles -> $CODEX_HOME/agents/"
 run mkdir -p "$CODEX_HOME/agents"
 count=0
 for f in "$SDLC_HOME"/agents/*.toml; do
@@ -44,7 +44,7 @@ say "     linked $count role file(s)"
 # INSTALL_MODE=link (default) symlinks each skill directory; INSTALL_MODE=copy
 # materialises real directories. Use copy if Codex does not follow symlinks in the
 # discovery root — the deref probe below reports which you got.
-say "2/5 skills -> $SKILLS_ROOT/"
+say "2/6 skills -> $SKILLS_ROOT/"
 run mkdir -p "$SKILLS_ROOT"
 INSTALL_MODE="${INSTALL_MODE:-link}"
 count=0
@@ -73,7 +73,7 @@ if [ "$DRY_RUN" != "1" ]; then
 fi
 
 # ── 3. hooks ────────────────────────────────────────────────────────────────
-say "3/5 hooks -> $CODEX_HOME/hooks.json"
+say "3/6 hooks -> $CODEX_HOME/hooks.json"
 if [ -f "$CODEX_HOME/hooks.json" ] && ! grep -q '"_comment": "Codex hooks for codex-sdlc' "$CODEX_HOME/hooks.json"; then
     say "     WARNING: $CODEX_HOME/hooks.json exists and was not written by this installer."
     say "     Merge $SDLC_HOME/hooks/hooks.json manually — refusing to overwrite."
@@ -91,7 +91,7 @@ run chmod +x "$SDLC_HOME"/hooks/*.sh
 # ── 4. agent registry in config.toml ────────────────────────────────────────
 # Written as a managed block so a re-run replaces it without touching the
 # user's own settings.
-say "4/5 agent registry -> $CODEX_HOME/config.toml"
+say "4/6 agent registry -> $CODEX_HOME/config.toml"
 BLOCK_START="# >>> codex-sdlc managed block >>>"
 BLOCK_END="# <<< codex-sdlc managed block <<<"
 tmp="$(mktemp)"
@@ -132,8 +132,28 @@ else
 fi
 
 # ── 5. SDLC_HOME for the orchestrator skill ─────────────────────────────────
-say "5/5 SDLC_HOME pointer -> $CODEX_HOME/sdlc-home"
+say "5/6 SDLC_HOME pointer -> $CODEX_HOME/sdlc-home"
 run bash -c "printf '%s\n' '$SDLC_HOME' > '$CODEX_HOME/sdlc-home'"
+
+# ── 6. MCP snippets ─────────────────────────────────────────────────────────
+# Codex config.toml has no documented include mechanism, so these cannot be wired
+# in automatically — we resolve the paths and tell the operator what to paste.
+say "6/6 MCP snippets -> $CODEX_HOME/sdlc-mcp/"
+mcp_count=0
+if [ -d "$SDLC_HOME/mcp" ]; then
+    run mkdir -p "$CODEX_HOME/sdlc-mcp"
+    for f in "$SDLC_HOME"/mcp/*.toml; do
+        [ -e "$f" ] || continue
+        if [ "$DRY_RUN" = "1" ]; then
+            say "  [dry-run] resolve $(basename "$f") -> $CODEX_HOME/sdlc-mcp/"
+        else
+            sed "s|__SDLC_HOME__|$SDLC_HOME|g" "$f" > "$CODEX_HOME/sdlc-mcp/$(basename "$f")"
+        fi
+        mcp_count=$((mcp_count + 1))
+    done
+fi
+say "     resolved $mcp_count snippet(s) — paste the ones you need into"
+say "     $CODEX_HOME/config.toml or <project>/.codex/config.toml"
 
 say ""
 say "Done. Verify with: bash $SDLC_HOME/scripts/verify-port.sh"

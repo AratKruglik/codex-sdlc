@@ -194,6 +194,36 @@ family — usage is billed as ChatGPT Credits — so budgets, caps and baselines
 output tokens. If prices appear, add `pricing.toml` and derive cost from the counts already
 recorded; the telemetry shape does not change. See ADR-11.
 
+## MCP servers and project runtimes
+
+One stack ships an MCP server: Laravel Boost (`mcp/laravel-boost.toml`). Its command is a
+launcher, not a fixed runtime, because Codex MCP config is static TOML while *how you run
+artisan* is a property of the project:
+
+| Setup | Resolves to |
+|---|---|
+| Laravel Sail | `vendor/bin/sail php artisan boost:mcp` |
+| docker compose | `docker compose exec -T <service> php <artisan> boost:mcp` — service and in-container path are probed, not assumed |
+| Laravel Herd | `herd php artisan boost:mcp` |
+| System PHP | `php artisan boost:mcp` |
+| Anything else | `mcp.laravel_boost.command` in `.codex/sdlc.local.yaml`, or `$SDLC_ARTISAN_RUNNER` |
+
+A compose file that only carries postgres and redis while PHP runs on the host is
+explicitly handled: the launcher requires a service that actually bears PHP before
+choosing Docker.
+
+Inspect the decision for any project:
+
+```bash
+bash scripts/laravel-boost-launcher.sh --explain
+# command: herd php artisan boost:mcp
+# reason:  Laravel Herd (herd on PATH)
+```
+
+`$sdlc-doctor` reports the same thing, plus whether `laravel/boost` is actually installed.
+When nothing resolves the pipeline still runs — agents fall back to artisan through Bash;
+only the Artisan-aware tools are lost.
+
 ## Model tiers
 
 | Role | Model | Effort | Why |
@@ -246,5 +276,6 @@ scripts/             converters, install, verify, batch runner
 bash scripts/verify-port.sh              # 6 structural checks, must stay green
 bash hooks/test-enforce-agent-model.sh   # 8 hook behaviour tests
 bash scripts/test-detect-git-flow.sh     # 48 git-flow detection tests
+bash scripts/test-laravel-boost-launcher.sh  # 8 MCP runtime detection tests
 bash scripts/test-task-typing.sh         # 13 task-type classification tests
 ```
