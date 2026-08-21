@@ -6,9 +6,12 @@
 #   2. every stacks/*.md validates against schemas/stack.schema.json and every
 #      agent it names has a matching role file
 #   3. every skills/*/SKILL.md has name + description frontmatter
+#  3b. first-party command skills have no truncated code spans or duplicate step numbers
 #   4. every workflows/*.yaml validates against schemas/workflow.schema.json
 #   5. hooks are executable and contain no Claude-Code-only tokens
 #   6. no Claude-Code identifiers survive anywhere in the tree
+#   7. every skills/ directory is reachable from $SKILLS_ROOT (discovery root)
+#   8. codex-sdlc hooks are registered in $CODEX_HOME/hooks.json
 #
 # Exit code 0 = clean, 1 = at least one check failed.
 set -uo pipefail
