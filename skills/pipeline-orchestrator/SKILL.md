@@ -895,12 +895,13 @@ Write `docs/plans/{task_slug}/_telemetry.json`:
   "completed_at": "<ISO timestamp>",
   "wall_clock_seconds": 187,
   "model_enforcement_corrections": 0,
+  "_comment_corrections": "number of spawns where the PreToolUse hook had to overwrite an explicitly-passed model",
   "phases": [
     {
       "phase": "business_analysis",
       "aspect": null,
       "agent": "business-analyst",
-      "model": "opus",
+      "model": "gpt-5.6-sol",
       "status": "completed",
       "input_tokens": 35000,
       "output_tokens": 3000,
@@ -913,7 +914,7 @@ Write `docs/plans/{task_slug}/_telemetry.json`:
       "phase": "qa",
       "aspect": null,
       "agent": "qa-engineer",
-      "model": "sonnet",
+      "model": "gpt-5.6-terra",
       "status": "completed",
       "qa_iterations_used": 2,
       "qa_status": "completed",

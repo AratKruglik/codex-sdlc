@@ -107,28 +107,24 @@ Build groups via the heuristic paths from Step 1:
 If `forced_stack` is set, note it applies to every task uniformly:
 `stack: {forced_stack} (forced for all tasks)`.
 
-### Step 3 — Cost estimate and confirmation (mandatory)
+### Step 3 — Budget estimate and confirmation (mandatory)
 
-Estimate cost per task as a full `pipeline-orchestrator` run, using the same
-per-model pricing table as `pipeline-orchestrator` Step 3d-1 (opus $5/$25 per
-estimate in OUTPUT TOKENS, not money: OpenAI publishes no per-token price for
-the Codex model family (ADR-11). A full pipeline emits roughly 30-60k output
-tokens per task; scale by task count for the batch preview.
-elsewhere; if it changes, this step follows automatically.
+Estimate each task as a full `pipeline-orchestrator` run, in **output tokens, not
+money**: OpenAI publishes no per-token price for the Codex model family, so this
+pipeline never reports currency (ADR-11).
 
-Use `complexity_hint` to scale a baseline full-pipeline estimate of **~$2.40**
-(README's "Estimated cost for a medium feature", which includes the Opus
-planning pass in the development phase): `simple ≈ 0.5×`, `unspecified ≈ 1×`,
-`complex ≈ 2×`.
+Baseline for a medium feature: **~45k output tokens** across the five phases,
+including the `gpt-5.6-sol` planning pass in the development phase. Scale it with
+`complexity_hint`: `simple ≈ 0.5×`, `unspecified ≈ 1×`, `complex ≈ 2×`.
 
-The baseline is an estimate, not a measurement, and it counts subagent phases
-only — each batch task additionally runs its own orchestrator. Treat the total
-as a lower bound when deciding whether to proceed.
+The baseline is an estimate, not a measurement, and it counts subagent phases only
+— each batch task additionally runs its own orchestrator. Treat the total as a
+lower bound when deciding whether to proceed.
 
 🚨 **MUST PRINT VERBATIM:**
 
 ```
-💰 Estimated cost: ${total} across {N} tasks ({M} groups, {P} run in parallel)
+💰 Estimated budget: ~{total} output tokens across {N} tasks ({M} groups, {P} run in parallel)
    Proceed? (yes / adjust / abort)
 ```
 
@@ -137,7 +133,7 @@ Wait for the user's answer:
 - `adjust` → ask which tasks to drop/change, re-run Step 1–3 on the revised list.
 - `abort` → print `⛔ Batch aborted by user.` and stop. No worktrees created.
 
-**If `dry_run == true`:** after printing the cost estimate, print
+**If `dry_run == true`:** after printing the budget estimate, print
 `🔍 Dry run — stopping before worktree creation.` and stop. Do not ask for
 confirmation, do not create worktrees, do not dispatch agents.
 

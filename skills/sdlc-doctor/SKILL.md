@@ -19,9 +19,9 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
 3. **Locate active stack profiles.** Reuse Step 0b logic from the orchestrator: `Glob {SDLC_HOME}/ parse frontmatter, evaluate detect rules against the current project. Identify the primary profile that would be selected.
 
-4. **Read cost baseline.** Try `<repo>/docs/cost-baseline.md`. If it has a fenced JSON block tagged `summary` (e.g. ```` ```json summary ````) parse and extract `avg_cost_per_medium_run_usd`, `p90_cost_per_medium_run_usd`, `cache_hit_ratio`, `runs_aggregated`.
+4. **Read token baseline.** Try `<repo>/docs/token-baseline.md`. If it has a fenced JSON block tagged `summary` (e.g. ```` ```json summary ````) parse and extract `avg_output_tokens_per_medium_run`, `p90_output_tokens_per_medium_run`, `cache_hit_ratio`, `runs_aggregated`.
 
-   If the file is absent, seed it by copying the template shipped with this plugin — {SDLC_HOME}/templates/cost-baseline.md` — to `<repo>/docs/cost-baseline.md`, then report the "not yet baselined" state it contains. This is the one write `$sdlc-doctor` performs; it creates a scaffold and never overwrites an existing file. If the template cannot be located, fall back to reporting "no baseline file and no template found" and continue.
+   If the file is absent, seed it by copying the template shipped with this plugin — {SDLC_HOME}/templates/token-baseline.md` — to `<repo>/docs/token-baseline.md`, then report the "not yet baselined" state it contains. This is the one write `$sdlc-doctor` performs; it creates a scaffold and never overwrites an existing file. If the template cannot be located, fall back to reporting "no baseline file and no template found" and continue.
 
 5. **Check model-routing integrity.** The pipeline's two enforcement layers (orchestrator
    Step 3b-3 and the `enforce-agent-model.sh` PreToolUse hook) are not the final word on
@@ -100,7 +100,7 @@ Stack profiles:
   🎯 active: laravel (priority=100, from laravel-plugin/stack.md)
   also installed: vanilla (priority=0)
 
-Cost baseline (docs/cost-baseline.md, last updated 2026-05-04, 22 runs):
+Token baseline (docs/token-baseline.md, last updated 2026-05-04, 22 runs):
   avg medium-run: $1.62
   p90 medium-run: $2.31
   cache hit ratio: 0.61
@@ -184,22 +184,27 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
   "cost_baseline": {
     "available": true,
     "runs_aggregated": 22,
-    "avg_cost_per_medium_run_usd": 1.62,
-    "p90_cost_per_medium_run_usd": 2.31,
+    "avg_output_tokens_per_medium_run": 44800,
+    "p90_output_tokens_per_medium_run": 68200,
     "cache_hit_ratio": 0.61,
-    "cost_scope": "subagent_phases_only",
+    "token_scope": "subagent_phases_only",
     "last_updated": "2026-05-04"
   },
   "model_routing": {
-    "subagent_model_override": "opus",
-    "override_active": true,
+    "agents_enabled": true,
+    "default_subagent_model": "gpt-5.6-terra",
+    "enforcement_hook_registered": true,
+    "enforcement_hook_matcher": "^spawn_agent$",
+    "override_active": false,
     "declared_tiers": {
-      "business-analyst": { "model": "opus" },
-      "laravel-architect": { "model": "sonnet", "model_plan": "opus" },
-      "qa-engineer": { "model": "sonnet" },
-      "security-analyst": { "model": "opus" },
-      "document-writer": { "model": "haiku" }
-    }
+      "business_analyst": { "model": "gpt-5.6-sol", "effort": "high" },
+      "laravel_architect": { "model": "gpt-5.6-terra", "effort": "medium" },
+      "laravel_architect_plan": { "model": "gpt-5.6-sol", "effort": "high" },
+      "qa_engineer": { "model": "gpt-5.6-terra", "effort": "medium" },
+      "security_analyst": { "model": "gpt-5.6-sol", "effort": "xhigh" },
+      "document_writer": { "model": "gpt-5.6-luna", "effort": "low" }
+    },
+    "stale_registrations": []
   },
   "local_agent_shadowing": [
     { "path": ".codex/agents/developer.toml", "shadows": "developer" },
@@ -258,7 +263,7 @@ PreToolUse enforcement hook is absent from `$CODEX_HOME/hooks.json`.
 
 ## Hard rules
 
-- **Effectively read-only.** Do NOT install plugins, run pipelines, or modify any existing file. The single exception is seeding `docs/cost-baseline.md` from the shipped template when that file does not exist (step 4) — a create-if-absent scaffold, never an overwrite. Step 6 (shadowing check, run-marker staleness) never deletes the marker itself — it only reports and suggests the `rm` command; the operator runs it. Step 7 never creates a branch, never fetches, and never writes the git-flow cache.
+- **Effectively read-only.** Do NOT install plugins, run pipelines, or modify any existing file. The single exception is seeding `docs/token-baseline.md` from the shipped template when that file does not exist (step 4) — a create-if-absent scaffold, never an overwrite. Step 6 (shadowing check, run-marker staleness) never deletes the marker itself — it only reports and suggests the `rm` command; the operator runs it. Step 7 never creates a branch, never fetches, and never writes the git-flow cache.
 - **Do not enforce policy.** A missing `block` dep here is just reported, not actioned.
 - **Reuse, don't reimplement.** The dependency-status algorithm is described in `pipeline-orchestrator/SKILL.md` Step 0a-2 / 0a-3. If those steps change, this command's behavior must follow — this command is documentation that delegates to those steps, not a parallel implementation.
 - **Exit code semantics with `--json`:** exit 0 normally; exit 1 only if the runtime-dependencies.json file itself is malformed JSON (parse error). Missing-but-blocking deps still exit 0 — report them in the JSON and let the caller decide.
