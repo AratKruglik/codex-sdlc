@@ -215,6 +215,8 @@ def convert_file(md_path: Path, src_root: Path) -> list[tuple[str, str]]:
     """Return a list of (filename, toml_text) for one source agent."""
     text = md_path.read_text(encoding="utf-8")
     fm_raw, body = split_frontmatter(text)
+    # Codex reads AGENTS.md, not CLAUDE.md (see 01-DECISIONS.md ADR-02).
+    body = body.replace("CLAUDE.md", "AGENTS.md")
     fm = parse_frontmatter(fm_raw)
 
     agent_name = fm.get("name") or md_path.stem
