@@ -1,0 +1,39 @@
+{
+  "_comment": "Merged from the per-plugin files of the Claude Code marketplace. Every external dep is a Claude Code plugin with no Codex equivalent, so all policies are graceful-degrade. Kept so the orchestrator's Step 0a still runs and records availability flags in telemetry and phase prompts.",
+  "dependencies": [
+    {
+      "name": "superpowers",
+      "marketplace": "obra/superpowers",
+      "version": ">=1.0.0",
+      "policy": "graceful-degrade",
+      "skills_used": [
+        "using-superpowers",
+        "verification-before-completion"
+      ],
+      "fallback_note": "Pipeline runs without these but with reduced rigor in the development and verification steps. Not available on Codex \u2014 this dependency is a Claude Code plugin.",
+      "install_command": []
+    },
+    {
+      "name": "mattpocock-skills",
+      "marketplace": "mattpocock/skills",
+      "version": ">=1.0.0",
+      "policy": "graceful-degrade",
+      "skills_used": [
+        "grill-me"
+      ],
+      "fallback_note": "Pipeline runs without it but BA phase won't use interactive grilling for task specification. Not available on Codex \u2014 this dependency is a Claude Code plugin.",
+      "install_command": []
+    },
+    {
+      "name": "frontend-design",
+      "marketplace": "anthropics/claude-plugins-official",
+      "version": ">=1.0.0",
+      "policy": "graceful-degrade",
+      "skills_used": [
+        "frontend-design"
+      ],
+      "fallback_note": "Frontend architects still ship working UI without it, but visual quality regresses toward generic AI aesthetics. Model tier does not compensate for this \u2014 the guidance does. Not available on Codex \u2014 this dependency is a Claude Code plugin.",
+      "install_command": []
+    }
+  ]
+}

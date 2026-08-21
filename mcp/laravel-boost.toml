@@ -1,0 +1,13 @@
+# Laravel Boost MCP — Artisan-aware tools for the laravel_architect and
+# artisan_specialist roles. Merge into $CODEX_HOME/config.toml, or reference
+# from the roles' own mcp_servers key.
+#
+# Requires laravel/boost in the project (composer require laravel/boost --dev).
+# Non-Docker setup: command = "php", args = ["artisan", "boost:mcp"]
+
+[mcp_servers.laravel-boost]
+command = "docker"
+args = ["compose", "exec", "-T", "app", "php", "/var/www/artisan", "boost:mcp"]
+enabled = true
+startup_timeout_sec = 20
+default_tools_approval_mode = "prompt"
