@@ -7,7 +7,7 @@ description: |
   QA → Sec → Docs), and aggregates results into a single batch summary.
 
   Use when:
-  - `$sdlc-batch` invokes this skill after parsing its arguments (Step 2 of commands/batch.md)
+  - `$sdlc-batch` invokes this skill after parsing its arguments (Step 2 of the `sdlc-batch` skill)
   - You have 2+ independent feature/fix descriptions to run through the SDLC pipeline in parallel
 
   Do NOT use for:
@@ -25,7 +25,7 @@ directly — that happens inside each task's worktree, by the dispatched agent.
 
 ---
 
-## Inputs (from `commands/batch.md` Step 2)
+## Inputs (from the `sdlc-batch` skill, Step 2)
 
 - `tasks[]` — parsed task descriptions (each may carry a `[simple]` / `[complex]`
   complexity hint inline; strip it into `CONTEXT.tasks[i].complexity_hint` if present).

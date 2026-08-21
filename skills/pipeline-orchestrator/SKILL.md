@@ -528,7 +528,7 @@ Do not abort — local override is optional, plugin profile is always usable as 
 #### 1c. Build the canonical phase order
 
 Load the workflow definition file and derive the ordered phase list by following the
-algorithm in `plugins/sdlc/workflows/RESOLVER.md` (Steps 1–5).
+algorithm in `{SDLC_HOME}/workflows/RESOLVER.md` (Steps 1–5).
 
 Summary:
 

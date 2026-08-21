@@ -66,9 +66,8 @@ Per Step G. On a trusted hit, set `CONTEXT.git_flow_source = "cache"` and skip t
 bash "{SDLC_HOME}/scripts/detect-git-flow.sh"
 ```
 
-If `{SDLC_HOME}` is unset (development checkout), fall back to
-`<repo>/plugins/sdlc/scripts/detect-git-flow.sh` — the same two-path lookup
-`commands/doctor.md` uses for its cost-baseline template. If neither path exists, warn once
+`{SDLC_HOME}` is resolved in orchestrator Step 0 and is always available, so there is no
+second lookup path. If the script itself is missing, warn once
 and treat the model as `github-flow` off the default branch: a missing helper script must
 degrade the feature, not abort the pipeline.
 
@@ -152,7 +151,7 @@ shipped invisibly for months because nothing exercises Ukrainian input in CI. Us
 `u`-flag Unicode property escapes documented in the JSON file's `boundary` block instead:
 `(?<![\p{L}\p{N}])` on the left, `(?![\p{L}\p{N}])` on the right — applied selectively, since
 Ukrainian inflection means several stems (e.g. `рефактор`, matching рефакторинг/рефакторити)
-intentionally omit the right-side assertion. `plugins/sdlc/scripts/test-task-typing.sh` fails
+intentionally omit the right-side assertion. `scripts/test-task-typing.sh` fails
 the whole suite if any pattern in the JSON file contains a literal `\b` — treat a failure there
 as a regression, not a flaky test.
 

@@ -11,7 +11,7 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
 1. **Locate the runtime dependencies file.** Try these paths in order, take the first that exists:
    - `{SDLC_HOME}/
-   - `<repo>/plugins/sdlc/runtime-dependencies.json` (development checkout)
+   - `{SDLC_HOME}/runtime-dependencies.json`
 
    If neither exists, print `🔌 Dependency preflight: no runtime-dependencies.json found.` and skip step 2.
 
@@ -64,7 +64,7 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
    This step reads the filesystem only — it changes nothing.
 
-7. **Check the git branching model.** Run {SDLC_HOME}/scripts/detect-git-flow.sh` (falling back to `<repo>/plugins/sdlc/scripts/detect-git-flow.sh` in a development checkout) and report what `$sdlc-start` would decide. Always run it **fresh** — never read the cache for this report. A doctor that echoes a stale cache cannot diagnose a stale cache.
+7. **Check the git branching model.** Run `{SDLC_HOME}/scripts/detect-git-flow.sh` and report what `$sdlc-start` would decide. Always run it **fresh** — never read the cache for this report. A doctor that echoes a stale cache cannot diagnose a stale cache.
 
    Report:
 
