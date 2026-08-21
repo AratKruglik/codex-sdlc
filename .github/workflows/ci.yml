@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install pyyaml jsonschema
+
+      - name: Structural port verification
+        run: bash scripts/verify-port.sh
+
+      - name: Schema validation fixtures
+        run: bash scripts/test-schema-validation.sh
+
+      - name: Hook model-enforcement tests
+        run: bash hooks/test-enforce-agent-model.sh
+
+      - name: Git-flow detection tests
+        run: bash scripts/test-detect-git-flow.sh
+
+      - name: Laravel Boost launcher tests
+        run: bash scripts/test-laravel-boost-launcher.sh
+
+      - name: Task-type classification tests
+        run: bash scripts/test-task-typing.sh
+
+      - name: Installer end-to-end tests
+        run: bash scripts/test-install.sh
+
+      - name: ShellCheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          scandir: '.'
+          ignore_paths: >-
+            docs
+          severity: warning
+
+  markdown-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v18
+        with:
+          globs: |
+            **/*.md
+            !docs/port-notes/**
+        continue-on-error: true
