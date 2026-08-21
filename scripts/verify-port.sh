@@ -99,12 +99,8 @@ done
 # first-party orchestration commands, where a truncation silently sends an
 # agent to the wrong path or skips a diagnostic step.
 #
-# sdlc-security-init/SKILL.md is intentionally excluded: it has the same
-# truncated-`{SDLC_HOME}/` defect (lines 42 and 119) as the one this check was
-# written to catch, but fixing it is out of scope for this change. Tracked
-# separately; re-add it here once it is repaired.
 section "3b. first-party command skill structure"
-COMMAND_SKILLS="pipeline-orchestrator sdlc-doctor sdlc-start sdlc-list-stacks sdlc-batch"
+COMMAND_SKILLS="pipeline-orchestrator sdlc-doctor sdlc-start sdlc-list-stacks sdlc-batch sdlc-security-init"
 structure_bad=0
 structure_count=0
 for name in $COMMAND_SKILLS; do

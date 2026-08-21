@@ -39,7 +39,7 @@ Same detection logic as `$sdlc-list-stacks` — find all installed `stack.md` fi
 
 For each active plugin (sdlc core first, then js-foundation, then stack plugins in priority order):
 
-- Read `{SDLC_HOME}/ if it exists.
+- Read `{SDLC_HOME}/security-patterns/{plugin_name}.yaml` if it exists.
 - Parse the `patterns:` array.
 - Tag each rule with `_source: {plugin_name}` for traceability (written as a comment in the output).
 - De-duplicate by `rule_name` (first occurrence wins — higher-priority plugin wins).
@@ -116,7 +116,7 @@ If a stack's `stack.md` has no `security` injection block, skip that stack silen
 
 ### 5. Check security-guidance plugin presence
 
-Use `Glob {SDLC_HOME}/ If not found, append:
+Use `Glob {SDLC_HOME}/security-patterns/*.yaml`. If not found, append:
 
 ```text
 ℹ️  Rules materialized. They take effect on the next pipeline run: the orchestrator
