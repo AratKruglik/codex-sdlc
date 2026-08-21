@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "required": ["pr_url", "release_note"],
+  "additionalProperties": true,
+  "properties": {
+    "pr_url": { "type": "string", "minLength": 10 },
+    "release_note": { "type": "string", "minLength": 20 },
+    "back_merge_required": { "type": ["string", "null"] }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["files_created", "files_modified", "decisions"],
+  "additionalProperties": true,
+  "properties": {
+    "files_created": { "type": "array", "items": { "type": "string" } },
+    "files_modified": { "type": "array", "items": { "type": "string" } },
+    "decisions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "deviations": { "type": "array", "items": { "type": "string" } },
+    "blockers": { "type": "array", "items": { "type": "string" } }
+  }
+}

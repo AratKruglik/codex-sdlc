@@ -824,7 +824,15 @@ Then ask the user: **continue** / **stop here**. On *stop*, skip all remaining p
 
 Never abort silently: a cap is a runaway guard, and a half-finished pipeline that vanishes without a word is worse than an expensive one. The check runs *after* a phase completes because per-phase cost is only known then — a cap cannot prevent the phase that breaches it, only the ones after.
 
-**3e. Validate phase output:**
+**3e. Validate phase output.**
+
+When this run is headless (`codex exec`), pass
+`--output-schema {SDLC_HOME}/schemas/phase-output/{phase}.json` to the phase invocation.
+The runtime enforces the contract, so a phase that cannot produce a conforming object
+fails loudly instead of returning prose that merely looks complete.
+
+Interactively no schema flag is available, so check the compact summary by hand:
+
 - BA phase: must contain acceptance criteria or scope bullets.
 - Development phase: must list files changed.
 - QA phase: must report pass/fail counts.

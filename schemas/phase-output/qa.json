@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "required": ["tests_added", "passing", "failing", "iterations_used", "status"],
+  "additionalProperties": true,
+  "properties": {
+    "tests_added": { "type": "integer", "minimum": 0 },
+    "passing": { "type": "integer", "minimum": 0 },
+    "failing": { "type": "integer", "minimum": 0 },
+    "skipped": { "type": "integer", "minimum": 0 },
+    "coverage_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+    "iterations_used": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "status": { "type": "string", "enum": ["complete", "incomplete-blocked"] }
+  }
+}
