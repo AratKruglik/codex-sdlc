@@ -121,8 +121,8 @@ Model routing:
 Local-agent shadowing:
   ⚠️  .codex/agents/developer.toml shadows profile role 'developer'
   ⚠️  .codex/agents/qa_engineer.toml shadows profile role 'qa_engineer'
-  (dispatch already qualifies subagent_type as "{plugin}:{agent}" — these are informational
-   unless something dispatches the bare name)
+  (denied by the run marker + PreToolUse hook during a pipeline run; outside a run
+   nothing prevents the local role from winning the name)
 
 Run marker:
   ✅ no .codex/.sdlc-run-active.json present

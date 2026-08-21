@@ -3,7 +3,6 @@
   "dependencies": [
     {
       "name": "superpowers",
-      "marketplace": "obra/superpowers",
       "version": ">=1.0.0",
       "policy": "graceful-degrade",
       "skills_used": [
@@ -15,7 +14,6 @@
     },
     {
       "name": "mattpocock-skills",
-      "marketplace": "mattpocock/skills",
       "version": ">=1.0.0",
       "policy": "graceful-degrade",
       "skills_used": [
@@ -26,7 +24,6 @@
     },
     {
       "name": "frontend-design",
-      "marketplace": "anthropics/claude-plugins-official",
       "version": ">=1.0.0",
       "policy": "graceful-degrade",
       "skills_used": [

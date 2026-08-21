@@ -5,11 +5,11 @@
 # Port of the Claude Code hook of the same name. Two things differ:
 #
 #  1. Claude Code gives a stable tool name ("Agent") and a stable input key
-#     ("subagent_type"). Codex does not document its spawn tool signature, so
+#     ("subagent_type", port-ok). Codex does not document its spawn tool signature, so
 #     this hook matches on SHAPE: any tool_input carrying one of the known agent
 #     identifier keys. Unknown shapes fail open.
 #  2. Claude Code resolves a subagent's model as
-#     CLAUDE_CODE_SUBAGENT_MODEL -> parameter -> frontmatter, which is why the
+#     CLAUDE_CODE_SUBAGENT_MODEL -> parameter -> frontmatter (port-ok), which is why the
 #     original hook had to rewrite the parameter. In Codex the role file's own
 #     `model` key participates in resolution (explicit spawn value ->
 #     [agents] defaults -> parent), so this hook only has to ensure the spawn

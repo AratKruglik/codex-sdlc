@@ -101,7 +101,7 @@ its own conventions.
 
 1. `<project>/AGENTS.md`, `<project>/AGENTS.override.md`, `<project>/.codex/AGENTS.md`
 2. `<project>/.codex/rules/*.md`
-3. `<project>/CLAUDE.md`, `<project>/GEMINI.md` (other agents' instruction files —
+3. `<project>/CLAUDE.md`, `<project>/GEMINI.md` (port-ok: other agents' instruction files —
    still worth reading for a branching convention, we just do not write to them)
 4. `<project>/CONTRIBUTING.md`
 5. `<project>/.cursorrules`, `<project>/.cursor/rules/*`

@@ -19,7 +19,7 @@ Run this command after installing security-guidance, when changing stack plugins
 
 ## Prerequisites
 
-- `security-guidance@claude-plugins-official` should be installed and active. If it is not installed, this command still materializes the files (they will be ready when the plugin is installed later) — it prints a reminder at the end.
+- No plugin install is required. Under Claude Code these files fed the external `security-guidance` plugin; on Codex the consumer is this repository's own security phase, so materializing them is sufficient on its own.
 - The current directory must be a project root (contains `.codex/` or the command creates it).
 
 ## Arguments
@@ -119,9 +119,9 @@ If a stack's `stack.md` has no `security` injection block, skip that stack silen
 Use `Glob {SDLC_HOME}/ If not found, append:
 
 ```text
-ℹ️  security-guidance plugin not detected. Install it to activate these rules:
-   /plugin install security-guidance@claude-plugins
-   /reload-plugins
+ℹ️  Rules materialized. They take effect on the next pipeline run: the orchestrator
+   sets CONTEXT.security_guidance_available from {SDLC_HOME}/security-patterns/*.yaml
+   and the security phase reads the project files written above.
 ```
 
 ### 6. Print summary
