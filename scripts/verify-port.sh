@@ -98,7 +98,6 @@ done
 # numbers are valid frontmatter, just broken prose. Scoped to the small set of
 # first-party orchestration commands, where a truncation silently sends an
 # agent to the wrong path or skips a diagnostic step.
-#
 section "3b. first-party command skill structure"
 COMMAND_SKILLS="pipeline-orchestrator sdlc-doctor sdlc-start sdlc-list-stacks sdlc-batch sdlc-security-init"
 structure_bad=0
@@ -147,10 +146,10 @@ for lineno, line in enumerate(text.splitlines(), start=1):
 
     m = re.match(r'^(\d+)\.\s+\*\*', line)
     if m:
-        n = m.group(1)
-        if n in seen:
-            problems.append(f"{path}: duplicate top-level step number '{n}.'")
-        seen.add(n)
+        step = m.group(1)
+        if step in seen:
+            problems.append(f"{path}:{lineno}: duplicate top-level step number '{step}.'")
+        seen.add(step)
 
 for p in problems:
     print(f"BAD {p}")
@@ -159,9 +158,14 @@ if not problems:
 PY
 )
     printf '%s\n' "$out" | grep '^BAD' | sed 's/^BAD /       /'
-    if printf '%s\n' "$out" | grep -q '^BAD'; then
+    if printf '%s\n' "$out" | grep -q '^OK'; then
+        : # clean, nothing to do
+    elif printf '%s\n' "$out" | grep -q '^BAD'; then
         structure_bad=$((structure_bad + 1))
         fail "$f has malformed inline code spans or duplicate step numbers"
+    else
+        structure_bad=$((structure_bad + 1))
+        fail "$f: structure check produced no output — python3 unavailable or the check crashed"
     fi
 done
 [ "$structure_bad" = "0" ] && pass "$structure_count first-party command skill(s) structurally clean"

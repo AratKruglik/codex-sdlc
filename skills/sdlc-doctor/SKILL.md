@@ -11,7 +11,7 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
 1. **Locate the runtime dependencies file.** Read `{SDLC_HOME}/runtime-dependencies.json` —
    there is exactly one such file (per-plugin declarations were merged at port time, see
-   `pipeline-orchestrator/SKILL.md` Step 0a-1, ADR-02).
+   `pipeline-orchestrator/SKILL.md` Step 0a "Full scan (cache miss)", ADR-02).
 
    If it does not exist, print `🔌 Dependency preflight: no runtime-dependencies.json found.` and skip step 2.
 
