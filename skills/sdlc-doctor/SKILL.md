@@ -181,7 +181,7 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
     "primary_priority": 100,
     "all_installed": ["vanilla", "laravel"]
   },
-  "cost_baseline": {
+  "token_baseline": {
     "available": true,
     "runs_aggregated": 22,
     "avg_output_tokens_per_medium_run": 44800,
@@ -273,5 +273,5 @@ PreToolUse enforcement hook is absent from `$CODEX_HOME/hooks.json`.
 - After installing or updating a stack plugin — verify external dep wiring still resolves.
 - Before kicking off a long pipeline run — confirm `$sdlc-start` won't abort at Step 0a.
 - In CI / automation — `$sdlc-doctor --json` gives a machine-checkable health report.
-- When a cost regression is suspected — compare current `cost_baseline` against historical values.
+- When a cost regression is suspected — compare current `token_baseline` against historical values.
 - After a project changes its branching model (adds or drops `develop`) — confirm the cached detection has not gone stale, and see which base branch PRs would target.
