@@ -40,6 +40,9 @@ jobs:
       - name: Installer end-to-end tests
         run: bash scripts/test-install.sh
 
+      - name: Documented verification counts stay in sync
+        run: bash scripts/check-verification-counts.sh
+
       - name: ShellCheck
         uses: ludeeus/action-shellcheck@master
         with:
