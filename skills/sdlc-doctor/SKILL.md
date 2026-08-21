@@ -1,0 +1,276 @@
+---
+name: sdlc-doctor
+description: Diagnose SDLC pipeline health — dependency preflight, agent-role registration, model-routing integrity, and token baseline. Read-only apart from seeding a token-baseline scaffold when absent.
+---
+
+# $sdlc-doctor
+
+Snapshot of the pipeline's runtime environment. Reuses the same Step 0a preflight code-path that `$sdlc-start` runs on every invocation, but in a diagnostic mode that never aborts.
+
+## What this command does
+
+1. **Locate the runtime dependencies file.** Try these paths in order, take the first that exists:
+   - `{SDLC_HOME}/
+   - `<repo>/plugins/sdlc/runtime-dependencies.json` (development checkout)
+
+   If neither exists, print `🔌 Dependency preflight: no runtime-dependencies.json found.` and skip step 2.
+
+2. **Run the same preflight algorithm as Step 0a in `pipeline-orchestrator/SKILL.md`** (Step 0a-2 through 0a-3 — enumerate available skills via `mcp__skills__list_skills` with FS fallback to `{SDLC_HOME}/ then compute per-dependency status). DO NOT enforce policy in `$sdlc-doctor` — `block` does NOT exit here. Just collect status.
+
+3. **Locate active stack profiles.** Reuse Step 0b logic from the orchestrator: `Glob {SDLC_HOME}/ parse frontmatter, evaluate detect rules against the current project. Identify the primary profile that would be selected.
+
+4. **Read cost baseline.** Try `<repo>/docs/cost-baseline.md`. If it has a fenced JSON block tagged `summary` (e.g. ```` ```json summary ````) parse and extract `avg_cost_per_medium_run_usd`, `p90_cost_per_medium_run_usd`, `cache_hit_ratio`, `runs_aggregated`.
+
+   If the file is absent, seed it by copying the template shipped with this plugin — {SDLC_HOME}/templates/cost-baseline.md` — to `<repo>/docs/cost-baseline.md`, then report the "not yet baselined" state it contains. This is the one write `$sdlc-doctor` performs; it creates a scaffold and never overwrites an existing file. If the template cannot be located, fall back to reporting "no baseline file and no template found" and continue.
+
+5. **Check model-routing integrity.** The pipeline's two enforcement layers (orchestrator
+   Step 3b-3 and the `enforce-agent-model.sh` PreToolUse hook) are not the final word on
+   which model a subagent runs. Codex resolves it as explicit spawn value → `[agents]`
+   defaults → parent session value. Report:
+
+   - `agents.enabled` in `$CODEX_HOME/config.toml`. If `false`, **no subagent spawns at
+     all** — the pipeline runs as one context, every phase on the session model, and every
+     telemetry number becomes meaningless. This is the single most important line of this
+     report.
+   - `agents.default_subagent_model` / `agents.default_subagent_reasoning_effort`. These
+     win over the parent session but lose to the role file. Report them so a surprising
+     tier has an explanation.
+   - `agents.max_concurrent_threads_per_session`. Below 2 the aspect fan-out serialises;
+     correct but slow, and worth stating.
+   - Whether `{SDLC_HOME}/hooks/enforce-agent-model.sh` appears in `$CODEX_HOME/hooks.json`
+     under `PreToolUse`, and what its `matcher` is. A `matcher` of `".*"` means the hook
+     runs on every tool call — workable but wasteful; it should name the spawn tool.
+     A missing entry means nothing pins the declared tier.
+   - Any `[agents.<name>]` entry in `config.toml` whose `config_file` points at a path that
+     no longer exists — a stale registration silently falls back to the default role.
+   - **Shadowing.** `Glob <repo>/.codex/agents/*.toml` and `$CODEX_HOME/agents/*.toml`. For
+     each project-local role whose name collides with a role named by the active stack
+     profile, report it: during a run the marker + hook deny it, but outside a run it wins.
+
+6. **Check for local-agent shadowing and a stale run marker.**
+
+   - **Shadowing.** `Glob <repo>/.claude/agents/*.md` and `~/.claude/agents/*.md`. For
+     each file whose basename (minus `.md`) matches the bare name of any agent in the
+     active stack profile's `agents_per_phase` (e.g. a local `developer.md` alongside
+     the profile's `laravel-architect`/`developer` fallback, or `qa.md`/`tester.md`
+     next to `qa-engineer`), report it as a collision — that name would win the
+     model's agent-selection over the qualified plugin agent if the orchestrator ever
+     dispatched an unqualified `subagent_type`. See `pipeline-orchestrator/SKILL.md`
+     Step 3c for the qualified-dispatch fix and Step 2 for the run-marker enforcement
+     this collision is normally caught by.
+   - **Stale run marker.** Check `<repo>/.codex/.sdlc-run-active.json`. If present,
+     read `started_at` and compare to now. If older than 6 hours (the same threshold
+     `enforce-agent-model.sh` uses to treat a marker as inactive), report it as stale —
+     it is inert for enforcement purposes but indicates a crashed or force-quit
+     `$sdlc-start` run; suggest `rm .codex/.sdlc-run-active.json`. If younger than 6
+     hours, report it as an apparently active run (informational — doctor does not
+     treat this as an error).
+
+   This step reads the filesystem only — it changes nothing.
+
+7. **Check the git branching model.** Run {SDLC_HOME}/scripts/detect-git-flow.sh` (falling back to `<repo>/plugins/sdlc/scripts/detect-git-flow.sh` in a development checkout) and report what `$sdlc-start` would decide. Always run it **fresh** — never read the cache for this report. A doctor that echoes a stale cache cannot diagnose a stale cache.
+
+   Report:
+
+   - **Effective source** — whether an explicit `git:` block in `<project>/.codex/sdlc.local.yaml` overrides detection, and which keys it sets. An override means the detected values below are informational only.
+   - **Detected model** — model, confidence, and the `sources[]` provenance.
+   - **Branches** — default branch, develop branch (or "—"), any `release/*` branches.
+   - **Naming convention** — separator, word separator, ticket pattern, and the observed prefix histogram.
+   - **Documented conventions** — which of the files in `references/GIT-FLOW.md` Step B exist and whether any states a branch convention. Read them; do not assume.
+   - **Cache state** — `<project>/.codex/.sdlc-git-flow.json`: absent, fresh (younger than 30 days and `user_confirmed`), unconfirmed, or stale. When it is present and its `model` disagrees with the fresh detection, flag it — that is a repo whose branching model changed under a cached answer.
+
+   This step reads the filesystem and runs read-only git plumbing. It creates no branch and writes no cache.
+
+8. **Render output.** Default = human-readable table. With `--json` flag, emit a single valid JSON object to stdout and exit.
+
+## Human output format
+
+```
+🩺 SDLC Doctor
+
+Dependencies (from runtime-dependencies.json):
+  superpowers >=1.0.0 [policy=warn]
+    status: ✅ available
+    skills: using-superpowers, verification-before-completion
+
+  acme-internal >=2.0.0 [policy=block]
+    status: ❌ missing
+    missing skills: code-style, internal-api-style
+    install:
+      /plugin marketplace add acme/internal-tools
+      /plugin install acme-internal@acme-internal-tools
+
+Stack profiles:
+  🎯 active: laravel (priority=100, from laravel-plugin/stack.md)
+  also installed: vanilla (priority=0)
+
+Cost baseline (docs/cost-baseline.md, last updated 2026-05-04, 22 runs):
+  avg medium-run: $1.62
+  p90 medium-run: $2.31
+  cache hit ratio: 0.61
+  note: subagent phases only — orchestrator overhead is not metered
+
+Model routing:
+  ⚠️  agents.enabled = false — NO subagents spawn; every phase runs on the session model.
+      Every phase will run on opus regardless of agent frontmatter.
+      Cost estimates in README/telemetry do not apply while this is set.
+  declared tiers for active profile (laravel):
+    business-analyst    opus
+    laravel-architect   opus (plan) / sonnet (implement)
+    artisan-specialist  sonnet
+    qa-engineer         sonnet
+    security-analyst    opus
+    document-writer     haiku
+
+Local-agent shadowing:
+  ⚠️  .codex/agents/developer.toml shadows profile role 'developer'
+  ⚠️  .codex/agents/qa_engineer.toml shadows profile role 'qa_engineer'
+  (dispatch already qualifies subagent_type as "{plugin}:{agent}" — these are informational
+   unless something dispatches the bare name)
+
+Run marker:
+  ✅ no .codex/.sdlc-run-active.json present
+
+Git flow:
+  source: detection (no `git:` block in .codex/sdlc.local.yaml)
+  🎯 model: github-flow (confidence=high) — topology:no-develop-branch, topology:prefix-histogram
+  branches: default=main, develop=—, release=—
+  convention: {prefix}/{kebab-slug}  separator=/  word_separator=-  ticket=—
+    observed prefixes: feature=7, fix=4  (singletons discarded)
+  documented conventions: CONTRIBUTING.md (no branch statement), AGENTS.md (absent)
+  cache: .codex/.sdlc-git-flow.json absent — next $sdlc-start will detect and ask
+  would branch: feature/<slug> from main → PR base main
+
+Heads-up:
+  ❌ 1 blocking dependency missing — $sdlc-start would abort.
+     Run the install commands above, then retry.
+```
+
+When `agents.enabled` is true and the PreToolUse hook is registered, print
+`✅ subagents enabled, model enforcement hook active` in place of the warning.
+
+In the Git flow section, flag these conditions instead of the plain `🎯` line when they apply:
+
+- `⚠️  config overrides detection: model={model} (keys: {list})` — the `git:` block wins, so the detected values are informational.
+- `⚠️  cache disagrees with fresh detection: cached={cached_model}, detected={detected_model} — run $sdlc-start --redetect-git-flow`
+- `⚠️  rules/topology conflict: {one line}` — a documented convention that the branch topology does not corroborate.
+- `⚠️  model=unknown — no commits or branches; $sdlc-start will not create a branch`
+
+When no local-agent name collides with the active profile, print `✅ no local-agent shadowing detected` in place of the warning list. When a run marker exists and is fresh (< 6h), print `🏃 run marker active (task_slug={task_slug}, started {N}m ago) — a pipeline appears to be running`. When it exists and is stale (≥ 6h), print `⚠️  stale run marker (started {N}h ago, task_slug={task_slug}) — likely a crashed run. Remove with: rm .codex/.sdlc-run-active.json`.
+
+If a section is absent (no baseline file, no missing deps, etc.) say so explicitly with one line — never silently omit a section.
+
+## JSON output format (`--json`)
+
+```json
+{
+  "deps_preflight": {
+    "superpowers": {
+      "status": "available",
+      "policy": "warn",
+      "missing_skills": []
+    },
+    "acme-internal": {
+      "status": "missing",
+      "policy": "block",
+      "missing_skills": ["code-style", "internal-api-style"],
+      "install_command": [
+        "/plugin marketplace add acme/internal-tools",
+        "/plugin install acme-internal@acme-internal-tools"
+      ]
+    }
+  },
+  "stack": {
+    "active_profile": "laravel",
+    "primary_priority": 100,
+    "all_installed": ["vanilla", "laravel"]
+  },
+  "cost_baseline": {
+    "available": true,
+    "runs_aggregated": 22,
+    "avg_cost_per_medium_run_usd": 1.62,
+    "p90_cost_per_medium_run_usd": 2.31,
+    "cache_hit_ratio": 0.61,
+    "cost_scope": "subagent_phases_only",
+    "last_updated": "2026-05-04"
+  },
+  "model_routing": {
+    "subagent_model_override": "opus",
+    "override_active": true,
+    "declared_tiers": {
+      "business-analyst": { "model": "opus" },
+      "laravel-architect": { "model": "sonnet", "model_plan": "opus" },
+      "qa-engineer": { "model": "sonnet" },
+      "security-analyst": { "model": "opus" },
+      "document-writer": { "model": "haiku" }
+    }
+  },
+  "local_agent_shadowing": [
+    { "path": ".codex/agents/developer.toml", "shadows": "developer" },
+    { "path": ".codex/agents/qa_engineer.toml", "shadows": "qa_engineer" }
+  ],
+  "run_marker": {
+    "present": false,
+    "stale": null,
+    "task_slug": null,
+    "started_at": null,
+    "age_seconds": null
+  },
+  "git_flow": {
+    "source": "detection",
+    "config_override_keys": [],
+    "detected": {
+      "model": "github-flow",
+      "confidence": "high",
+      "sources": ["topology:no-develop-branch", "topology:prefix-histogram"],
+      "default_branch": "main",
+      "develop_branch": null,
+      "release_branches": [],
+      "prefix_style": "conventional",
+      "prefix_histogram": { "feature": 7, "fix": 4 },
+      "naming": {
+        "separator": "/",
+        "word_separator": "-",
+        "ticket_pattern": null,
+        "ticket_position": null,
+        "observed_max_length": 42
+      }
+    },
+    "documented_conventions": [
+      { "path": "CONTRIBUTING.md", "states_convention": false }
+    ],
+    "topology_conflict": null,
+    "cache": {
+      "present": false,
+      "user_confirmed": null,
+      "stale": null,
+      "disagrees_with_detection": null,
+      "detected_at": null
+    }
+  },
+  "would_abort_pipeline": true
+}
+```
+
+`git_flow.source` is `"config"` when a `git:` block exists in `.codex/sdlc.local.yaml` (with the overridden keys listed in `config_override_keys`), otherwise `"detection"`. `git_flow.detected` is the verbatim `detect-git-flow.sh` output, always freshly computed. Every `cache.*` field is `null` when `cache.present` is `false`.
+
+`local_agent_shadowing` is `[]` when no collision exists. `run_marker.stale` is `null` when `present` is `false`; otherwise `true` when `age_seconds >= 21600` (6h, matching `enforce-agent-model.sh`'s `MARKER_MAX_AGE_SECONDS`), else `false`.
+
+`would_abort_pipeline` is `true` iff any dependency with `policy=block` is missing.
+`model_routing.override_active` is `true` iff `agents.enabled` is `false` or the
+PreToolUse enforcement hook is absent from `$CODEX_HOME/hooks.json`.
+
+## Hard rules
+
+- **Effectively read-only.** Do NOT install plugins, run pipelines, or modify any existing file. The single exception is seeding `docs/cost-baseline.md` from the shipped template when that file does not exist (step 4) — a create-if-absent scaffold, never an overwrite. Step 6 (shadowing check, run-marker staleness) never deletes the marker itself — it only reports and suggests the `rm` command; the operator runs it. Step 7 never creates a branch, never fetches, and never writes the git-flow cache.
+- **Do not enforce policy.** A missing `block` dep here is just reported, not actioned.
+- **Reuse, don't reimplement.** The dependency-status algorithm is described in `pipeline-orchestrator/SKILL.md` Step 0a-2 / 0a-3. If those steps change, this command's behavior must follow — this command is documentation that delegates to those steps, not a parallel implementation.
+- **Exit code semantics with `--json`:** exit 0 normally; exit 1 only if the runtime-dependencies.json file itself is malformed JSON (parse error). Missing-but-blocking deps still exit 0 — report them in the JSON and let the caller decide.
+
+## When to use
+
+- After installing or updating a stack plugin — verify external dep wiring still resolves.
+- Before kicking off a long pipeline run — confirm `$sdlc-start` won't abort at Step 0a.
+- In CI / automation — `$sdlc-doctor --json` gives a machine-checkable health report.
+- When a cost regression is suspected — compare current `cost_baseline` against historical values.
+- After a project changes its branching model (adds or drops `develop`) — confirm the cached detection has not gone stale, and see which base branch PRs would target.
