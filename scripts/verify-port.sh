@@ -92,6 +92,84 @@ for s in skills/*/SKILL.md; do
 done
 [ "$skill_bad" = "0" ] && pass "$skill_count skill(s) valid"
 
+# ── 3b. first-party command skill markdown structure ───────────────────────
+# The generic frontmatter check above (section 3) would not have caught the
+# sdlc-doctor truncation bug: malformed inline-code spans and duplicate step
+# numbers are valid frontmatter, just broken prose. Scoped to the small set of
+# first-party orchestration commands, where a truncation silently sends an
+# agent to the wrong path or skips a diagnostic step.
+#
+# sdlc-security-init/SKILL.md is intentionally excluded: it has the same
+# truncated-`{SDLC_HOME}/` defect (lines 42 and 119) as the one this check was
+# written to catch, but fixing it is out of scope for this change. Tracked
+# separately; re-add it here once it is repaired.
+section "3b. first-party command skill structure"
+COMMAND_SKILLS="pipeline-orchestrator sdlc-doctor sdlc-start sdlc-list-stacks sdlc-batch"
+structure_bad=0
+structure_count=0
+for name in $COMMAND_SKILLS; do
+    f="skills/$name/SKILL.md"
+    structure_count=$((structure_count + 1))
+    [ -e "$f" ] || { fail "$f: first-party command skill is missing"; structure_bad=$((structure_bad + 1)); continue; }
+    out=$(python3 - "$f" <<'PY'
+import re, sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+problems = []
+
+in_fence = False
+seen = set()
+for lineno, line in enumerate(text.splitlines(), start=1):
+    stripped = line.strip()
+    if re.match(r'^(>\s*)*```', stripped):
+        in_fence = not in_fence
+        continue
+    if in_fence:
+        continue
+    if re.match(r'^#{1,6}\s', line):
+        seen = set()
+
+    # Strip well-formed backtick code spans (CommonMark: an opening run of N
+    # backticks is closed by the next run of exactly N) to see if anything is
+    # left dangling. A naive odd/even backtick count would misfire on lines
+    # like "```` ```json ... ```` " that escape a literal triple-backtick run
+    # inside a quad-backtick span.
+    working = line
+    changed = True
+    while changed:
+        changed = False
+        for n in range(6, 0, -1):
+            pattern = re.compile(r'(?<!`)`{%d}(?!`)(.+?)(?<!`)`{%d}(?!`)' % (n, n))
+            new = pattern.sub('', working)
+            if new != working:
+                working = new
+                changed = True
+    if '`' in working:
+        problems.append(f"{path}:{lineno}: odd number of backticks (unterminated inline code span)")
+    if re.search(r'`\{SDLC_HOME\}/`', line) or re.search(r'`\{SDLC_HOME\}/$', line):
+        problems.append(f"{path}:{lineno}: truncated path reference (code span ends right after '{{SDLC_HOME}}/')")
+
+    m = re.match(r'^(\d+)\.\s+\*\*', line)
+    if m:
+        n = m.group(1)
+        if n in seen:
+            problems.append(f"{path}: duplicate top-level step number '{n}.'")
+        seen.add(n)
+
+for p in problems:
+    print(f"BAD {p}")
+if not problems:
+    print(f"OK {path}")
+PY
+)
+    printf '%s\n' "$out" | grep '^BAD' | sed 's/^BAD /       /'
+    if printf '%s\n' "$out" | grep -q '^BAD'; then
+        structure_bad=$((structure_bad + 1))
+        fail "$f has malformed inline code spans or duplicate step numbers"
+    fi
+done
+[ "$structure_bad" = "0" ] && pass "$structure_count first-party command skill(s) structurally clean"
+
 # ── 4. workflows ────────────────────────────────────────────────────────────
 section "4. workflow recipes"
 wf_bad=0

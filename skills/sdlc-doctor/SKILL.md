@@ -9,19 +9,19 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
 ## What this command does
 
-1. **Locate the runtime dependencies file.** Try these paths in order, take the first that exists:
-   - `{SDLC_HOME}/
-   - `{SDLC_HOME}/runtime-dependencies.json`
+1. **Locate the runtime dependencies file.** Read `{SDLC_HOME}/runtime-dependencies.json` —
+   there is exactly one such file (per-plugin declarations were merged at port time, see
+   `pipeline-orchestrator/SKILL.md` Step 0a-1, ADR-02).
 
-   If neither exists, print `🔌 Dependency preflight: no runtime-dependencies.json found.` and skip step 2.
+   If it does not exist, print `🔌 Dependency preflight: no runtime-dependencies.json found.` and skip step 2.
 
-2. **Run the same preflight algorithm as Step 0a in `pipeline-orchestrator/SKILL.md`** (Step 0a-2 through 0a-3 — enumerate available skills via `mcp__skills__list_skills` with FS fallback to `{SDLC_HOME}/ then compute per-dependency status). DO NOT enforce policy in `$sdlc-doctor` — `block` does NOT exit here. Just collect status.
+2. **Run the same preflight algorithm as Step 0a in `pipeline-orchestrator/SKILL.md`** (Step 0a-2 through 0a-3 — enumerate available skills by globbing `{SDLC_HOME}/skills/{skill_name}/SKILL.md` for each dependency's declared `skills_used`, then compute per-dependency status). DO NOT enforce policy in `$sdlc-doctor` — `block` does NOT exit here. Just collect status.
 
-3. **Locate active stack profiles.** Reuse Step 0b logic from the orchestrator: `Glob {SDLC_HOME}/ parse frontmatter, evaluate detect rules against the current project. Identify the primary profile that would be selected.
+3. **Locate active stack profiles.** Reuse Step 0b logic from the orchestrator: `Glob {SDLC_HOME}/stacks/*.md`, parse frontmatter, evaluate detect rules against the current project. Identify the primary profile that would be selected.
 
 4. **Read token baseline.** Try `<repo>/docs/token-baseline.md`. If it has a fenced JSON block tagged `summary` (e.g. ```` ```json summary ````) parse and extract `avg_output_tokens_per_medium_run`, `p90_output_tokens_per_medium_run`, `cache_hit_ratio`, `runs_aggregated`.
 
-   If the file is absent, seed it by copying the template shipped with this plugin — {SDLC_HOME}/templates/token-baseline.md` — to `<repo>/docs/token-baseline.md`, then report the "not yet baselined" state it contains. This is the one write `$sdlc-doctor` performs; it creates a scaffold and never overwrites an existing file. If the template cannot be located, fall back to reporting "no baseline file and no template found" and continue.
+   If the file is absent, seed it by copying the template shipped with this plugin — `{SDLC_HOME}/templates/token-baseline.md` — to `<repo>/docs/token-baseline.md`, then report the "not yet baselined" state it contains. This is the one write `$sdlc-doctor` performs; it creates a scaffold and never overwrites an existing file. If the template cannot be located, fall back to reporting "no baseline file and no template found" and continue.
 
 5. **Check model-routing integrity.** The pipeline's two enforcement layers (orchestrator
    Step 3b-3 and the `enforce-agent-model.sh` PreToolUse hook) are not the final word on
@@ -111,7 +111,7 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
    This step reads the filesystem and runs read-only git plumbing. It creates no branch and writes no cache.
 
-8. **Render output.** Default = human-readable table. With `--json` flag, emit a single valid JSON object to stdout and exit.
+9. **Render output.** Default = human-readable table. With `--json` flag, emit a single valid JSON object to stdout and exit.
 
 ## Human output format
 
