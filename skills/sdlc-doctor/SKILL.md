@@ -43,21 +43,17 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
      A missing entry means nothing pins the declared tier.
    - Any `[agents.<name>]` entry in `config.toml` whose `config_file` points at a path that
      no longer exists — a stale registration silently falls back to the default role.
-   - **Shadowing.** `Glob <repo>/.codex/agents/*.toml` and `$CODEX_HOME/agents/*.toml`. For
-     each project-local role whose name collides with a role named by the active stack
-     profile, report it: during a run the marker + hook deny it, but outside a run it wins.
 
 6. **Check for local-agent shadowing and a stale run marker.**
 
-   - **Shadowing.** `Glob <repo>/.claude/agents/*.md` and `~/.claude/agents/*.md`. For
-     each file whose basename (minus `.md`) matches the bare name of any agent in the
-     active stack profile's `agents_per_phase` (e.g. a local `developer.md` alongside
-     the profile's `laravel-architect`/`developer` fallback, or `qa.md`/`tester.md`
-     next to `qa-engineer`), report it as a collision — that name would win the
-     model's agent-selection over the qualified plugin agent if the orchestrator ever
-     dispatched an unqualified `subagent_type`. See `pipeline-orchestrator/SKILL.md`
-     Step 3c for the qualified-dispatch fix and Step 2 for the run-marker enforcement
-     this collision is normally caught by.
+   - **Shadowing.** `Glob <repo>/.codex/agents/*.toml` and `$CODEX_HOME/agents/*.toml`.
+     For each file whose basename (minus `.toml`) matches a role named by the active
+     stack profile's `agents_per_phase` (e.g. a local `developer.toml`, or
+     `qa_engineer.toml`), report it as a collision. Codex selects an agent type by name
+     from a single registry, so a project-local role of the same name is genuinely
+     ambiguous. During a pipeline run the Step 2 run marker plus `enforce-agent-model.sh`
+     deny the local one; outside a run, nothing does. See `pipeline-orchestrator/SKILL.md`
+     Step 3c and Step 2.
    - **Stale run marker.** Check `<repo>/.codex/.sdlc-run-active.json`. If present,
      read `started_at` and compare to now. If older than 6 hours (the same threshold
      `enforce-agent-model.sh` uses to treat a marker as inactive), report it as stale —
