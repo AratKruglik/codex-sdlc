@@ -57,6 +57,6 @@ exact fenced block, tagged `json summary`.
 
 One row per aggregated batch. Keep the newest at the top.
 
-| Date | Runs | Class | Stack | Avg $ | p90 $ | Cache hit | Notes |
+| Date | Runs | Class | Stack | Avg out-tok | p90 out-tok | Cache hit | Notes |
 |---|---|---|---|---|---|---|---|
 | — | 0 | — | — | — | — | — | No runs aggregated yet |
