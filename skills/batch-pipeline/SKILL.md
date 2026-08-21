@@ -7,11 +7,11 @@ description: |
   QA → Sec → Docs), and aggregates results into a single batch summary.
 
   Use when:
-  - `/sdlc:batch` invokes this skill after parsing its arguments (Step 2 of commands/batch.md)
+  - `$sdlc-batch` invokes this skill after parsing its arguments (Step 2 of commands/batch.md)
   - You have 2+ independent feature/fix descriptions to run through the SDLC pipeline in parallel
 
   Do NOT use for:
-  - A single task (use pipeline-orchestrator directly via /sdlc:start)
+  - A single task (use pipeline-orchestrator directly via $sdlc-start)
   - Tasks that must share a single working tree (this skill isolates each task in its own git worktree)
 ---
 
@@ -211,7 +211,7 @@ Each agent's prompt:
 Task: {original task text, complexity hint stripped}
 
 Use the Skill tool to load and execute the `pipeline-orchestrator` skill for
-this single task, exactly as /sdlc:start would. Stack override: {forced_stack
+this single task, exactly as $sdlc-start would. Stack override: {forced_stack
 or "auto-detect"}.
 
 BATCH MODE OVERRIDE: you are running unattended as part of a batch dispatch.

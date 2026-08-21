@@ -16,3 +16,9 @@ frameworks; agent roles in `agents/` are generated — never edit them by hand.
 - The planning pass of the development phase runs with `workspace-write` and is
   restricted to writing its plan file by instruction only (ADR-04). If you see it
   touch project source, that is a bug in the gate, not a style issue.
+
+> **Do not re-run the skills migration over a ported core skill.** `pipeline-orchestrator`,
+> `batch-pipeline` and `architect-conventions` exist in the upstream `plugins/sdlc/skills/`
+> tree too. A migration loop that globs `plugins/*/skills/*/SKILL.md` and writes to
+> `skills/<name>/` will silently restore the upstream copy over the ported one. Exclude
+> those three names, or copy them first and never again.

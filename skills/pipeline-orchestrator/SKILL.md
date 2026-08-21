@@ -2,11 +2,12 @@
 name: pipeline-orchestrator
 description: |
   Universal SDLC pipeline orchestrator with stack provider auto-discovery.
-  Reads stack.md profiles from installed plugins, picks the highest-priority match,
-  executes a 5-phase pipeline (BA → Dev → QA → Sec → Docs) plus stack-defined extra phases.
+  Reads stack profiles from {SDLC_HOME}/stacks, picks the highest-priority match,
+  executes a 5-phase pipeline (BA → Dev → QA → Sec → Docs) plus stack-defined
+  extra phases.
 
   Use when:
-  - User invokes /sdlc:start "<feature>"
+  - The sdlc-start skill delegates a pipeline run
   - User asks to "run the SDLC pipeline" or "go through the full pipeline"
   - You need to coordinate specialist agents to deliver a complete feature
 
@@ -28,9 +29,9 @@ This algorithm runs **synchronously in the current session** — there is no det
 
 ## Inputs
 
-- `$ARGUMENTS` — feature description from `/sdlc:start`. May contain `--stack=NAME` override.
+- `$ARGUMENTS` — feature description from `$sdlc-start`. May contain `--stack=NAME` override.
 - Current project working directory.
-- Installed plugins under `~/.claude/plugins/cache/**`.
+- The codex-sdlc repository at `{SDLC_HOME}` (agents, stacks, skills, workflows).
 
 ---
 
@@ -52,6 +53,24 @@ This single rule replaces the per-agent bilingual trigger keywords that were use
 
 ## Algorithm — 8 Steps
 
+### Step 0 — Resolve SDLC_HOME
+
+Codex has no plugin-root environment variable and no documented plugin cache
+path, so every path below is resolved against a single anchor.
+
+Read `$CODEX_HOME/sdlc-home` (`$CODEX_HOME` defaults to `~/.codex`). It contains
+one line: the absolute path of the codex-sdlc repository. Store it as
+`CONTEXT.sdlc_home`.
+
+If the file is missing, HALT:
+
+```
+❌ codex-sdlc is not installed. Run: bash <repo>/scripts/install.sh
+```
+
+Every `{SDLC_HOME}` below refers to this value.
+
+
 ### Step 0a — External plugin dependency preflight
 
 Aggregate runtime dependencies from **every installed plugin's `runtime-dependencies.json`**, not just core. This allows framework plugins to declare their own external skill needs.
@@ -60,12 +79,12 @@ Aggregate runtime dependencies from **every installed plugin's `runtime-dependen
 
 **Algorithm (with cache fast-path):**
 
-The preflight result is cached in `~/.claude/.sdlc-deps-preflight.json` to avoid repeating 11+ tool calls on every `/sdlc:start` invocation.
+The preflight result is cached in `{SDLC_HOME}/.sdlc-deps-preflight.json` to avoid repeating 11+ tool calls on every `$sdlc-start` invocation.
 
 **Fast-path (cache hit):**
 
 1. If `$ARGUMENTS` contains `--force-preflight`, skip to full scan below.
-2. Read `~/.claude/.sdlc-deps-preflight.json` (1 tool call).
+2. Read `{SDLC_HOME}/.sdlc-deps-preflight.json` (1 tool call).
 3. If the file exists AND `all_satisfied == true`:
    - Load `results` into `CONTEXT` (set `CONTEXT.{plugin}_unavailable = true` for any `"missing"` entries).
    - Print: `🔧 Dependency preflight: cached (all satisfied)`
@@ -77,13 +96,17 @@ The preflight result is cached in `~/.claude/.sdlc-deps-preflight.json` to avoid
 
 **Full scan (cache miss):**
 
-1. Use `Glob ~/.claude/plugins/cache/**/runtime-dependencies.json` to find all declarations.
-2. Read each file. Parse the `dependencies` array. Skip files with empty arrays silently.
-3. Merge declarations across plugins. If two plugins declare the same external dep with different policies, the strictest wins (`block` > `warn` > `graceful-degrade`).
+1. `Read {SDLC_HOME}/runtime-dependencies.json`. There is exactly one such file — the
+   per-plugin declarations of the Claude Code marketplace were merged at port time
+   (ADR-02), so there is nothing to glob for and nothing to merge here.
+2. Parse the `dependencies` array. If it is empty, skip to Step 0a-5.
+3. Every dependency in this file is a Claude Code plugin with no Codex equivalent, so
+   all policies are `graceful-degrade`. The array is kept so availability flags still
+   reach the phase prompts and the telemetry.
 
 **Write cache stamp** (after full scan completes without `block` abort):
 
-Write `~/.claude/.sdlc-deps-preflight.json`:
+Write `{SDLC_HOME}/.sdlc-deps-preflight.json`:
 
 ```json
 {
@@ -95,8 +118,8 @@ Write `~/.claude/.sdlc-deps-preflight.json`:
 
 **Cache invalidation:**
 
-- `/sdlc:doctor` always runs a fresh full scan and rewrites the stamp (see `doctor.md`).
-- `--force-preflight` flag on `/sdlc:start` bypasses cache entirely.
+- `$sdlc-doctor` always runs a fresh full scan and rewrites the stamp (see `doctor.md`).
+- `--force-preflight` flag on `$sdlc-start` bypasses cache entirely.
 - If a `block`-policy dep caused an abort, no stamp is written — ensuring the next run always re-scans.
 
 #### 0a-1. Detect headless mode
@@ -109,17 +132,18 @@ Persist in `CONTEXT.headless_mode` for telemetry. Affects UX of policy enforceme
 
 #### 0a-2. Enumerate available skills (with FS fallback)
 
-Try `mcp__skills__list_skills` first. If unavailable or it errors:
+Enumerate skills from the file system:
 
 ```
 AVAILABLE_SKILLS = set()
 For each entry in runtime-dependencies.json#dependencies:
   For each skill_name in entry.skills_used:
-    skill_path = ~/.claude/plugins/cache/{entry.name}/skills/{skill_name}/SKILL.md
+    skill_path = {SDLC_HOME}/skills/{skill_name}/SKILL.md
     if Glob finds skill_path: AVAILABLE_SKILLS.add("{entry.name}:{skill_name}")
 ```
 
-If `mcp__skills__list_skills` did succeed, map its output to the `{plugin_name}:{skill_name}` form so the matching algorithm below is uniform.
+Skill identifiers in this port are flat and prefixed (`sdlc-laravel-conventions`), not
+`plugin:skill` — Codex has no skill namespacing (ADR-09). Compare on the flat name.
 
 #### 0a-3. Compute per-dependency status
 
@@ -148,7 +172,7 @@ For each entry where `status == "missing"`:
 
 | `policy` | Interactive (HEADLESS=false) | Headless (HEADLESS=true) |
 |---|---|---|
-| `block` | Print install command. If `mcp__plugins__suggest_plugin_install` is available, call it. Abort with exit code 1. | Print to stdout `{ "error": "missing_dependency", "plugin": "{name}", "missing_skills": [...], "install_command": [...] }` (one JSON object per blocking dep, separated by newlines). Exit 1. |
+| `block` | Print the install command and let the user run it. Abort with exit code 1. | Print to stdout `{ "error": "missing_dependency", "plugin": "{name}", "missing_skills": [...], "install_command": [...] }` (one JSON object per blocking dep, separated by newlines). Exit 1. |
 | `warn` | Print human warning (yellow ⚠️). Set `CONTEXT.{plugin}_unavailable = true`. Continue. | Write one-line warning to stderr: `WARN: {plugin} missing skills: {csv}`. Set `CONTEXT.{plugin}_unavailable = true`. Continue. |
 | `graceful-degrade` | Silently set `CONTEXT.{plugin}_unavailable = true`. Continue. | Silently set `CONTEXT.{plugin}_unavailable = true`. Continue. |
 
@@ -191,14 +215,16 @@ If `HEADLESS == true`, suppress this print (warnings already went to stderr; suc
 
 #### 0a-7. Detect security-guidance plugin
 
-Use `Glob ~/.claude/plugins/cache/**/security-guidance/.claude-plugin/plugin.json` (same detection as `/sdlc:security-init` Step 5). Set `CONTEXT.security_guidance_available = true` if found, `false` otherwise. The security-phase base prompt reads this flag directly.
+Use `Glob {SDLC_HOME}/security-patterns/*.yaml`. A non-empty result means stack security
+patterns are materialised for this install. Set `CONTEXT.security_guidance_available = true`
+if found, `false` otherwise. The security-phase base prompt reads this flag directly.
 
 ### Step 0b — Detect stack profile
 
 Use `Glob` to find all stack profiles:
 
 ```
-~/.claude/plugins/cache/**/stack.md
+{SDLC_HOME}/stacks/*.md
 ```
 
 For each `stack.md`:
@@ -270,13 +296,13 @@ This print is a contract with the user. If you skip it, the user has no way to v
 
 Determine how this project branches, classify what kind of task this is, and put the run on an
 appropriate branch. Follow the algorithm in `references/GIT-FLOW.md` (Steps A–G) — locate it at
-`${CLAUDE_PLUGIN_ROOT}/references/GIT-FLOW.md`, falling back to
-`<repo>/plugins/sdlc/references/GIT-FLOW.md` in a development checkout.
+`{SDLC_HOME}/references/GIT-FLOW.md`. `{SDLC_HOME}` is resolved in Step 0 and is always
+available; there is no fallback path.
 
 Summary:
 
-1. **Resolve** (GIT-FLOW Step A): `git:` block in `.claude/sdlc.local.yaml` → the
-   `.claude/.sdlc-git-flow.json` cache → live detection via
+1. **Resolve** (GIT-FLOW Step A): `git:` block in `.codex/sdlc.local.yaml` → the
+   `.codex/.sdlc-git-flow.json` cache → live detection via
    `scripts/detect-git-flow.sh` plus the documented-convention scan (Step B). Because Step 1b
    parses `sdlc.local.yaml` only later, this step reads that file itself for the `git:` key
    alone.
@@ -427,12 +453,12 @@ Merge across profiles to build `EFFECTIVE_PROFILE`:
 
 Hold these merged values as `PROFILE` (mutable in 1b).
 
-#### 1b. Apply project-local overrides from `<project>/.claude/sdlc.local.yaml`
+#### 1b. Apply project-local overrides from `<project>/.codex/sdlc.local.yaml`
 
 Check whether the file exists:
 
 ```
-<project_root>/.claude/sdlc.local.yaml
+<project_root>/.codex/sdlc.local.yaml
 ```
 
 If absent — skip this sub-step silently. Continue with `PROFILE` as-is.
@@ -447,12 +473,12 @@ If present — `Read` and parse it. Recognized top-level keys:
 | `skip_phases` | array of strings | Phase names to remove from the canonical order in 1c. |
 | `convention_skills_extra` | array of strings | APPENDS to `convention_skills`. |
 | `git` | object | **Already consumed by Step 0b-git** — recognized here so it is not reported as an unknown key. Do not re-apply it; the branch decision is settled by now. Shape documented in `references/GIT-FLOW.md` Step A-1. |
-| `agent_overrides` | object (phase → agent name) | Deliberately dispatch a different agent for that phase — e.g. a project-local `.claude/agents/{name}.md`. **REPLACES** `EFFECTIVE_PROFILE.agents_per_phase[phase]` for that phase and is added to the Step 2 run-marker `roster`, so the `enforce-agent-model.sh` PreToolUse hook allows it. Without this key, a project-local agent is off-roster for the run and the hook denies it — see Step 2 and Step 3c. |
+| `agent_overrides` | object (phase → agent name) | Deliberately dispatch a different agent for that phase — e.g. a project-local `.codex/agents/{name}.toml`. **REPLACES** `EFFECTIVE_PROFILE.agents_per_phase[phase]` for that phase and is added to the Step 2 run-marker `roster`, so the `enforce-agent-model.sh` PreToolUse hook allows it. Without this key, a project-local agent is off-roster for the run and the hook denies it — see Step 2 and Step 3c. |
 
 **Example `sdlc.local.yaml`:**
 
 ```yaml
-# <project>/.claude/sdlc.local.yaml
+# <project>/.codex/sdlc.local.yaml
 post_pipeline_checks:
   - ./vendor/bin/pint --test
   - ./vendor/bin/pest
@@ -483,7 +509,7 @@ After merging, store as `EFFECTIVE_PROFILE` and use it for the rest of the pipel
 🚨 **MUST PRINT VERBATIM** if any override was applied (otherwise stay silent on this sub-step):
 
 ```
-🔧 Local overrides applied from .claude/sdlc.local.yaml:
+🔧 Local overrides applied from .codex/sdlc.local.yaml:
    post_pipeline_checks: replaced (N items)
    phase_command_overrides: <list of phase.key paths modified>
    extra_phase_prompts: <list of phases with appended text>
@@ -494,7 +520,7 @@ After merging, store as `EFFECTIVE_PROFILE` and use it for the rest of the pipel
 If `sdlc.local.yaml` exists but parsing fails (invalid YAML, unknown top-level keys), print a warning and continue with the unmodified plugin profile:
 
 ```
-⚠️ Failed to parse .claude/sdlc.local.yaml: <error>. Continuing with plugin defaults.
+⚠️ Failed to parse .codex/sdlc.local.yaml: <error>. Continuing with plugin defaults.
 ```
 
 Do not abort — local override is optional, plugin profile is always usable as fallback.
@@ -507,7 +533,7 @@ algorithm in `plugins/sdlc/workflows/RESOLVER.md` (Steps 1–5).
 Summary:
 
 1. **Locate:** resolve `WORKFLOW_NAME` (from `--workflow=NAME`, or `"default"`).
-   Find `~/.claude/plugins/cache/sdlc/workflows/{WORKFLOW_NAME}.yaml` via `Glob`.
+   Find `{SDLC_HOME}/workflows/{WORKFLOW_NAME}.yaml` via `Glob`.
    If not found → HALT with the error message specified in RESOLVER.md Step 1.
 2. **Read, parse, and validate:** `Read` the file, validate against
    `schemas/workflow.schema.json`, extract the `phases` array, normalize each
@@ -520,8 +546,8 @@ Summary:
    `sdlc.local.yaml`).
 5. **Persist and print (RESOLVER.md Step 5):** store as `CONTEXT.resolved_phases[]`,
    persist `WORKFLOW_NAME` in `CONTEXT.active_workflow`, print one line at Step 1c.
-6. **Persist the cost cap:** store `caps.max_total_cost_usd` (when the recipe declares
-   one) in `CONTEXT.max_total_cost_usd`, otherwise `null`. Enforced in Step 3d-3.
+6. **Persist the token cap:** store `caps.max_total_output_tokens` (when the recipe declares
+   one) in `CONTEXT.max_total_output_tokens`, otherwise `null`. Enforced in Step 3d-3.
 
 The resolved `CONTEXT.resolved_phases[]` replaces the hardcoded list for all
 downstream steps. Phase names and their semantics are unchanged.
@@ -533,16 +559,16 @@ downstream steps. Phase names and their semantics are unchanged.
 3. Create `docs/plans/{task_slug}/_brief.md` with the original `$ARGUMENTS`.
 4. **Write the run marker** — this is what lets the `enforce-agent-model.sh` PreToolUse
    hook tell a legitimate phase-agent dispatch from an off-roster project-local agent
-   (e.g. a `.claude/agents/tester.md` that happens to look like a better fit than
+   (e.g. a `.codex/agents/tester.toml` that happens to look like a better fit than
    `qa-engineer`). Order matters — exclude before write:
    1. If `.git/info/exclude` exists and does not already contain the line
-      `.claude/.sdlc-run-active.json`, append it (idempotent; a no-op if the project
-      already ignores `.claude/` wholesale). This keeps the marker out of any commit
+      `.codex/.sdlc-run-active.json`, append it (idempotent; a no-op if the project
+      already ignores `.codex/` wholesale). This keeps the marker out of any commit
       the document-writer phase creates, without touching the project's own `.gitignore`.
    2. Compute `roster` = every agent named in `EFFECTIVE_PROFILE.agents_per_phase`
       (flattened across aspect-aware phases) plus every value in `agent_overrides`
       from `sdlc.local.yaml` (Step 1b), each qualified as `{plugin_name}:{agent_name}`.
-   3. Write `.claude/.sdlc-run-active.json`:
+   3. Write `.codex/.sdlc-run-active.json`:
       ```json
       {
         "task_slug": "{task_slug}",
@@ -551,7 +577,7 @@ downstream steps. Phase names and their semantics are unchanged.
         "phase_agents": { "{phase_name}": "{qualified_agent}", "...": "..." }
       }
       ```
-   4. This file is project-local (not `~/.claude/`) so `/sdlc:batch`'s parallel
+   4. This file is project-local (not `$CODEX_HOME`) so `$sdlc-batch`'s parallel
       worktree-isolated pipelines each get their own marker without colliding.
 
 This directory is the **single source of truth** for inter-phase communication. Agents read prior phase outputs from here, not from your context window.
@@ -636,32 +662,56 @@ The two `===` delimiters are part of the prompt — agents are instructed (via t
 ```
 
 Examples:
-- Aspect-agnostic: `▶ Phase 1/6: business_analysis → business-analyst (opus)`
-- Development, plan pass: `▶ Phase 2/6: development — backend — plan → laravel-architect (opus)`
-- Development, implement pass: `▶ Phase 2/6: development — backend — implement → laravel-architect (sonnet)`
-- Aspect-aware: `▶ Phase 3/6: qa — frontend → qa-engineer (sonnet)`
+- Aspect-agnostic: `▶ Phase 1/6: business_analysis → business-analyst (gpt-5.6-sol)`
+- Development, plan pass: `▶ Phase 2/6: development — backend — plan → laravel-architect (gpt-5.6-sol)`
+- Development, implement pass: `▶ Phase 2/6: development — backend — implement → laravel-architect (gpt-5.6-terra)`
+- Aspect-aware: `▶ Phase 3/6: qa — frontend → qa-engineer (gpt-5.6-terra)`
 
 This is a contract with the user. Do not skip.
 
-**3b-3. Resolve model from agent frontmatter** — before spawning, read the agent's `.md` file (`plugins/**/agents/{agent_name}.md`) and resolve `{model_tier}`:
+**3b-3. Resolve the agent role** — before spawning, resolve which Codex agent
+role this dispatch uses:
 
-- **Planning pass of the development phase** (Pass 1 in 3b-special): use `model_plan:` if present, otherwise fall back to `model:`.
-- **Every other invocation** (including the development implementation pass): use `model:`.
+- **Planning pass of the development phase** (Pass 1 in 3b-special): use the role
+  named `{agent_name}_plan`. It declares the planning-tier model and carries a
+  `PLANNING PASS ONLY` directive restricting it to writing the plan file. That
+  restriction is instruction text, not a sandbox guarantee — the role needs
+  `workspace-write` to write the plan at all (ADR-04).
+- **Every other invocation** (including the development implementation pass): use
+  the role named `{agent_name}`.
 
-This resolved tier is what you print in 3b-2 and pass to `Agent()` in 3c. Pass the tier **as-is** (`opus`, `sonnet`, `haiku`, or `fable`) — the Agent tool's `model` parameter accepts only these short aliases; a full model ID (e.g. `claude-haiku-4-5-20251001`) fails schema validation and the dispatch silently falls back to the session model. (Agent *frontmatter* does accept full IDs and `inherit`; the dispatch parameter does not. Do not confuse the two.) If the file is missing or `model:` is absent, warn inline and fall back to `sonnet`.
+Both roles live at `{SDLC_HOME}/agents/{role}.toml` and are registered in
+`$CODEX_HOME/config.toml` under `[agents.{role}]`. The role file — not this skill —
+is the authority on model and reasoning effort. Read the role's `model` key only to
+PRINT the tier in 3b-2; never to decide it.
 
-> **Enforcement is not absolute.** Model resolution order in Claude Code is `CLAUDE_CODE_SUBAGENT_MODEL` → per-invocation parameter → frontmatter. When that environment variable is set, it overrides both this step and the PreToolUse hook, and every phase silently runs on whatever it names. An organization `availableModels` allowlist can likewise skip a value and fall back to the inherited model. `/sdlc:doctor` reports both conditions — run it before trusting a cost estimate.
+If `{SDLC_HOME}/agents/{role}.toml` does not exist, HALT with:
+
+```
+❌ Agent role '{role}' referenced by profile '{stack}' is not installed.
+   Run: bash {SDLC_HOME}/scripts/install.sh
+```
+
+> **Enforcement is not absolute.** Codex resolves a spawned agent's model as
+> explicit spawn value → `[agents]` defaults → parent session value. The
+> `enforce-agent-model.sh` PreToolUse hook pins the role's declared model onto every
+> spawn, so a phase cannot silently inherit the parent's model. Two conditions defeat
+> it: `agents.enabled = false` in `config.toml` (no subagent spawns at all — the
+> pipeline degenerates into a single-context run), and a spawn payload whose agent
+> identifier key the hook does not recognise (it fails open by design). Step
+> 5-reconcile detects the second case after the fact; `$sdlc-doctor` reports the
+> first before you start.
 
 **3b-special. Development phase two-pass execution**
 
 The development phase runs in TWO passes with a user approval gate between them. This applies to every agent invocation within the development phase (each aspect in an aspect-aware fan-out runs its own two-pass cycle).
 
-The two passes have different economics and therefore **different model tiers**. Planning is small-output, high-leverage work whose result passes a human gate and then governs the whole implementation; implementation is high-volume execution against an approved spec. Pass 1 therefore resolves `model_plan:` (typically `opus`) and Pass 2 resolves `model:` (typically `sonnet`). Both passes must carry a pass marker in `description` so the PreToolUse hook enforces the right one — see 3c.
+The two passes have different economics and therefore **different model tiers**. Planning is small-output, high-leverage work whose result passes a human gate and then governs the whole implementation; implementation is high-volume execution against an approved spec. Pass 1 therefore spawns the `{agent_name}_plan` role (typically `gpt-5.6-sol`) and Pass 2 spawns `{agent_name}` (typically `gpt-5.6-terra`). The tier follows from *which role you name* — there is no pass marker to get wrong, because the two passes are two different registered agents.
 
 **Pass 1 — Planning:**
 
 1. Use base prompt `development_plan` (instead of `development`).
-2. Resolve the model via `model_plan:` per 3b-3. Set `description` to `Phase {N}/{total}: {phase_name} [pass:plan]`.
+2. Spawn the `{agent_name}_plan` role per 3b-3. It carries the planning tier.
 3. Spawn the agent. It reads the BA spec + codebase and writes an implementation plan to `docs/plans/{task_slug}/02-development-plan{-aspect_suffix}.md`.
 4. Agent returns a plan summary.
 
@@ -681,68 +731,77 @@ The two passes have different economics and therefore **different model tiers**.
 **Pass 2 — Implementation:**
 
 1. Use base prompt `development_implement` (instead of `development`).
-2. Resolve the model via `model:` per 3b-3. Set `description` to `Phase {N}/{total}: {phase_name} [pass:implement]`.
+2. Spawn the `{agent_name}` role per 3b-3. It carries the implementation tier.
 3. Spawn the agent. It reads the approved plan and implements the code.
 4. Agent writes the implementation report to `docs/plans/{task_slug}/02-development{-aspect_suffix}.md`.
 5. Standard validation (3e) applies: output must list files changed.
 
-Re-dispatches of Pass 1 after "request changes" keep the `[pass:plan]` marker — they are still planning work.
+Re-dispatches of Pass 1 after "request changes" spawn the `_plan` role again — they are still planning work.
 
 For aspect-aware fan-out, the canonical order remains: `database → backend → frontend → testing`. Each aspect completes both passes before the next aspect begins (the plan for backend may depend on what database-aspect implemented).
 
-**3c. Spawn the agent** via the `Agent` tool with `subagent_type` and the model resolved in 3b-3:
+**3c. Spawn the agent.** Request a subagent of the resolved role and pass it the
+prompt built in 3b-1. State the role name explicitly — Codex selects an agent type
+by name from the `[agents.*]` registry:
 
-```
-Agent({
-  subagent_type: "{plugin_name}:{agent_from_profile}",
-  model: "{model_tier_resolved_in_3b-3}",   // short alias only: "opus" | "sonnet" | "haiku" | "fable"
-  description: "Phase {N}/{total}: {phase_name}{pass_marker}",
-  prompt: <the prompt built in 3b>
-})
-```
+> Spawn one agent of type `{role}` with the following prompt, wait for it to
+> finish, and return its summary verbatim. Do not spawn any other agent for this
+> phase.
+>
+> ```
+> <the prompt built in 3b-1>
+> ```
 
-**Always qualify `subagent_type`** with the name of the plugin that declared the agent
-in its `stack.md` (e.g. `sdlc:qa-engineer`, `laravel-plugin:laravel-architect`) — the
-bare form (`qa-engineer`, `developer`) collides by name with any project-local
-`.claude/agents/{name}.md` the project happens to ship. `enforce-agent-model.sh` already
-strips the prefix before resolving the `.md` file, so this is purely additive.
+Three rules make this deterministic:
 
-**Never retry with the bare name if the qualified dispatch errors.** The hook only
-treats an *unqualified* `subagent_type` as eligible for the local-agent probe — a
-qualified one is, by construction, never a project-local agent, so it skips that check
-entirely. Falling back to the bare name on error reopens exactly the collision this fix
-closes: in a project with `.claude/agents/developer.md`, a bare `developer` retry
-resolves to that local file while `roster_contains`'s bare-suffix match
-(`"sdlc:developer".endswith(":developer")`) makes it look roster-legitimate, silently
-running the wrong agent. If a qualified dispatch errors (rare — e.g. an older Claude
-Code build without `plugin:agent` support), treat it as a phase failure per *Failure
-modes and recovery* (retry / skip / abort with the user) rather than papering over it
-with an unqualified retry.
+1. **One role, named explicitly.** Never describe the agent you want ("a Laravel
+   expert") — name the registered role. The registry is what carries the model tier.
+2. **Never spawn a role that is not in `EFFECTIVE_PROFILE.agents_per_phase`** (or
+   added via `agent_overrides`). The Step 2 run marker plus `enforce-agent-model.sh`
+   enforce this for project-local agents; for everything else this rule is the only
+   guard.
+3. **One agent per phase invocation.** Aspect fan-out means several sequential
+   spawns, not one spawn with several agents. Parallel spawns within a phase would
+   race on the same files — the Codex documentation warns about exactly this for
+   write-heavy workflows.
 
-`description` is not decoration — the hook only sees `tool_input`, so it is the sole
-channel telling `enforce-agent-model.sh` (a) which frontmatter field to enforce and
-(b) which phase this dispatch belongs to, for its off-roster deny message. It **MUST**
-be exactly `Phase {N}/{total}: {phase_name}{pass_marker}` — a free-form description
-(e.g. "Regression test verification for X") breaks both. `{pass_marker}` is empty for
-every phase except development, where it is ` [pass:plan]` or ` [pass:implement]` per
-3b-special. Drop the marker on a planning pass and the hook rewrites the model back to
-`model:`, silently undoing the tier split.
+Do not pass a `model` value yourself. The role file declares it and the PreToolUse
+hook pins it; passing your own value only creates a second source of truth that can
+drift.
+
+Wait for the agent's result before continuing. A fire-and-forget spawn skips the
+Step 3d artifact validation and the Step 3d-1 telemetry capture for that phase.
 
 **3d. Save the COMPACT summary** returned by the agent to `CONTEXT.{phase}_output`. Verify the agent also wrote the detailed file to `docs/plans/{task_slug}/0X-{phase}.md` (use `Glob` to check). If the file is missing, ask the agent again to write it before proceeding.
 
-**3d-1. Capture per-phase telemetry** — extract from the Agent tool result (when usage data is present in the result envelope, read `input_tokens`, `output_tokens`, `cached_input_tokens`; otherwise estimate from prompt + summary character length / 4). Compute:
+**3d-1. Capture per-phase telemetry** — record, for each agent invocation:
 
-- `compact_summary_chars` — `len(CONTEXT.{phase}_output)`. Convert to tokens the same way as above (`chars / 4`) before comparing: the handoff budget is stated in **tokens** by every agent contract (≤2K for BA/QA/security, ≤3K for development), so a char-count must never be compared against a token threshold directly. If `chars / 4 > 3000` (i.e. > 12000 chars), record `compact_handoff_violation: true` and emit a one-line warning to stderr: `WARN: {phase} compact summary exceeded budget (~{chars/4} tokens > 3000)`. Do not abort — the violation is recorded for post-run analysis.
+- `model` — the model declared by the agent's role file
+  (`{SDLC_HOME}/agents/{role}.toml`). This is authoritative because the PreToolUse hook
+  pins it at spawn time. Do not read it from the spawn result.
+- `input_tokens`, `cached_input_tokens`, `output_tokens` — read from the subagent's usage
+  report when present. Under `codex exec --json` these are exact: the `turn.completed`
+  event carries a `usage` object with all three. In an interactive session they may be
+  absent; fall back to `chars / 4` estimation and set
+  `phases[N].usage_source: "estimated"` (default `"reported"`).
+- `compact_summary_chars` — `len(CONTEXT.{phase}_output)`. Convert to tokens the same way
+  (`chars / 4`) before comparing: the handoff budget is stated in **tokens** by every agent
+  contract (≤2K for BA/QA/security, ≤3K for development), so a char-count must never be
+  compared against a token threshold directly. If `chars / 4 > 3000` (i.e. > 12000 chars),
+  record `compact_handoff_violation: true` and emit a one-line warning to stderr:
+  `WARN: {phase} compact summary exceeded budget (~{chars/4} tokens > 3000)`. Do not abort
+  — the violation is recorded for post-run analysis.
 
-  This counter is the pipeline's only sensor for model verbosity drift (newer models default to longer responses and narrate progress more often in agentic sessions). A threshold set ~4× too tight fires on every compliant run and destroys that signal.
-- `model` — the model tier declared in the agent's frontmatter (`opus`, `sonnet`, or `haiku`). This is the authoritative value because the PreToolUse hook enforces it at dispatch time. **Do not** read this from the Agent result envelope (it is not exposed there).
-- `cost_usd` — derived from per-tier pricing table (kept inline for transparency). Cached input is 10% of base input across all tiers:
-  - opus: input $5/MTok, cached input $0.50/MTok, output $25/MTok
-  - sonnet: input $3/MTok, cached input $0.30/MTok, output $15/MTok
-  - haiku: input $1/MTok, cached input $0.10/MTok, output $5/MTok
+  This counter is the pipeline's only sensor for model verbosity drift. A threshold set
+  ~4× too tight fires on every compliant run and destroys that signal.
+- For aspect-aware phase fan-out, push one entry **per aspect** into `phases[]` with
+  `phase: "{phase_name}"` and `aspect: "{aspect}"` set; aspect-agnostic phases omit `aspect`.
 
-  These are list prices for the current generation behind each alias. Keep them in sync with `README.md` → "Cost Optimization" — the two tables are the only cost references in the repo and they must not diverge. Estimates here exclude the orchestrator's own token consumption (see `_telemetry.json` note in 3f).
-- For aspect-aware phase fan-out, push one entry **per aspect** into `phases[]` with `phase: "{phase_name}"` and `aspect: "{aspect}"` set; aspect-agnostic phases omit `aspect`.
+> **No dollar figures.** OpenAI does not publish per-token prices for the Codex model
+> family in its documentation — usage is billed as ChatGPT Credits. This pipeline
+> therefore reports tokens, never money. If official prices appear, add
+> `{SDLC_HOME}/pricing.toml` and compute a derived cost from the token counts already
+> recorded here; the telemetry shape does not need to change.
 
 **3d-2. QA-specific telemetry** — when running the `qa` phase, parse the agent's compact summary for the lines `ITERATIONS_USED: N` (max 3, hard cap from the agent prompt) and `STATUS: complete | incomplete-blocked`. Record:
 
@@ -751,17 +810,17 @@ every phase except development, where it is ` [pass:plan]` or ` [pass:implement]
 
 Both fields go into the QA phase entry of `phases[]`.
 
-**3d-3. Enforce the workflow cost cap.** If `CONTEXT.max_total_cost_usd` is `null`, skip this step.
+**3d-3. Enforce the workflow output-token cap.** If `CONTEXT.max_total_output_tokens` is `null`, skip this step.
 
-Otherwise sum `cost_usd` across `phases[]` so far. If the running total exceeds the cap, **MUST PRINT VERBATIM**:
+Otherwise sum `output_tokens` across `phases[]` so far. If the running total exceeds the cap, **MUST PRINT VERBATIM**:
 
 ```
-💸 Cost cap exceeded for workflow '{active_workflow}'
-   Cap: ${max_total_cost_usd}   Spent so far: ${running_total} (through phase {phase_name})
+💸 Output-token cap exceeded for workflow '{active_workflow}'
+   Cap: {max_total_output_tokens} tokens   Spent so far: {running_total} (through phase {phase_name})
    Remaining phases: {list}
 ```
 
-Then ask the user: **continue** / **stop here**. On *stop*, skip all remaining phases, mark them `status: "skipped-cost-cap"` in telemetry, and go to Step 4 — the work already done is kept, not rolled back. On *continue*, set `CONTEXT.max_total_cost_usd = null` so the prompt does not repeat every phase, and record `cost_cap_overridden: true` in telemetry.
+Then ask the user: **continue** / **stop here**. On *stop*, skip all remaining phases, mark them `status: "skipped-token-cap"` in telemetry, and go to Step 4 — the work already done is kept, not rolled back. On *continue*, set `CONTEXT.max_total_output_tokens = null` so the prompt does not repeat every phase, and record `token_cap_overridden: true` in telemetry.
 
 Never abort silently: a cap is a runaway guard, and a half-finished pipeline that vanishes without a word is worse than an expensive one. The check runs *after* a phase completes because per-phase cost is only known then — a cap cannot prevent the phase that breaches it, only the ones after.
 
@@ -838,9 +897,9 @@ Write `docs/plans/{task_slug}/_telemetry.json`:
       "input_tokens": 35000,
       "output_tokens": 3000,
       "cached_input_tokens": 21000,
-      "cost_usd": 0.16,
       "compact_summary_chars": 1840,
-      "compact_handoff_violation": false
+      "compact_handoff_violation": false,
+      "usage_source": "reported"
     },
     {
       "phase": "qa",
@@ -853,9 +912,9 @@ Write `docs/plans/{task_slug}/_telemetry.json`:
       "input_tokens": 28000,
       "output_tokens": 2100,
       "cached_input_tokens": 18000,
-      "cost_usd": 0.07,
       "compact_summary_chars": 1450,
-      "compact_handoff_violation": false
+      "compact_handoff_violation": false,
+      "usage_source": "reported"
     }
   ],
   "skip_rules_applied": [
@@ -867,10 +926,10 @@ Write `docs/plans/{task_slug}/_telemetry.json`:
   "total_input_tokens": 152000,
   "total_output_tokens": 9800,
   "total_cached_input_tokens": 88000,
-  "total_cost_usd": 1.42,
-  "cost_scope": "subagent_phases_only",
-  "max_total_cost_usd": null,
-  "cost_cap_overridden": false,
+  "token_scope": "subagent_phases_only",
+  "max_total_output_tokens": null,
+  "token_cap_overridden": false,
+  "model_enforcement_mismatch": null,
   "cache_hit_ratio": 0.58,
   "deps_preflight": {
     "superpowers": { "status": "available", "missing_skills": [] }
@@ -883,13 +942,38 @@ Compute aggregates from `phases[]`:
 - `total_input_tokens` = sum of phase `input_tokens`.
 - `total_output_tokens` = sum of phase `output_tokens`.
 - `total_cached_input_tokens` = sum of phase `cached_input_tokens`.
-- `total_cost_usd` = sum of phase `cost_usd`.
 - `cache_hit_ratio` = `total_cached_input_tokens / max(total_input_tokens, 1)` rounded to 2 decimals.
-- `cost_scope` = always the literal `"subagent_phases_only"`.
+- `token_scope` = always the literal `"subagent_phases_only"`.
 
-> Token counts come from the Agent tool's usage envelope when present. If a phase's result lacks usage data, fall back to char-length / 4 estimation and set `phases[N].usage_source: "estimated"` (default `"reported"`).
+> Token counts come from the subagent's usage report when present. If a phase's result lacks usage data, fall back to char-length / 4 estimation and set `phases[N].usage_source: "estimated"` (default `"reported"`).
 
-> **What `total_cost_usd` does not include.** Only subagent spawns are metered. The orchestrator's own consumption — this skill's body, stack-profile globbing and parsing, workflow resolution and schema validation, and the approval-gate exchanges — runs on the session model and is invisible here. Treat `total_cost_usd` as a floor for the run, not the full bill. The `cost_scope` field exists so downstream consumers (`docs/cost-baseline.md`, `/sdlc:doctor`) cannot silently misread it as a total.
+> **What these totals do not include.** Only subagent spawns are metered. The orchestrator's own consumption — this skill's body, stack-profile globbing and parsing, workflow resolution and schema validation, and the approval-gate exchanges — runs on the session model and is invisible here. Treat the token totals as a floor for the run, not the full bill. The `token_scope` field exists so downstream consumers (`docs/token-baseline.md`, `$sdlc-doctor`) cannot silently misread them as complete.
+
+**5-reconcile. Reconcile declared tiers against observed ones.**
+
+Read `docs/plans/{task_slug}/_subagent-events.jsonl` (written by the `SubagentStop`
+hook). Compare the `model` of each recorded thread against `phases[].model` in the
+telemetry you just built.
+
+The two are produced by different mechanisms on purpose: `phases[].model` is what the
+role file declares, `_subagent-events.jsonl` is what the runtime actually ran. They
+agree only when the PreToolUse hook is installed and firing.
+
+If any observed model is absent from the declared set, 🚨 **MUST PRINT VERBATIM**
+after the phase results block:
+
+```
+⚠️  Model routing mismatch — declared tiers were not enforced.
+    Declared: {sorted set of phases[].model}
+    Observed: {sorted set of models in _subagent-events.jsonl}
+    Every tier and token figure above is unreliable. Run $sdlc-doctor.
+```
+
+Record `model_enforcement_mismatch: true` in telemetry.
+
+If the JSONL file is absent, print nothing and set `model_enforcement_mismatch: null`
+— the hook may simply not be installed, which is `$sdlc-doctor`'s business to report,
+not this run's.
 
 Print the final summary to the user:
 
@@ -901,14 +985,14 @@ Branch:          {branch_name} ({branch_action}, from {base_branch}) → PR base
 Task type:       {task_type} · workflow {active_workflow}
 Phases run:      {N} ({skip_rules_applied summary})
 Wall clock:      {wall_clock_seconds}s
-Cost:            ${total_cost_usd}
+Output tokens:   {total_output_tokens}
 
 Phase results:
-  ✅ business_analysis     ({agent}, {tokens}, ${cost})
-  ✅ development           ({agent}, {tokens}, ${cost})
-  ✅ qa                    ({agent}, {tokens}, ${cost})
-  ✅ security              ({agent}, {tokens}, ${cost})
-  ✅ documentation         ({agent}, {tokens}, ${cost})
+  ✅ business_analysis     ({agent}, {tokens} out)
+  ✅ development           ({agent}, {tokens} out)
+  ✅ qa                    ({agent}, {tokens} out)
+  ✅ security              ({agent}, {tokens} out)
+  ✅ documentation         ({agent}, {tokens} out)
 
 Artifacts:
   docs/plans/{task_slug}/01-business-analysis.md
@@ -932,7 +1016,7 @@ append this line — the obligation is real and the pipeline does not discharge 
     pipeline does not open that second PR.
 ```
 
-**Delete the run marker** (`.claude/.sdlc-run-active.json`, written in Step 2) once
+**Delete the run marker** (`.codex/.sdlc-run-active.json`, written in Step 2) once
 telemetry is written and the summary is printed — a pipeline is no longer "active" once
 the operator has the final report, and its off-roster-agent deny rule must not outlive
 the run it was scoped to.
@@ -1147,10 +1231,10 @@ You **never**:
 - Run any Bash command beyond the post-pipeline checks and the git allowlist below. Delegate to agents.
 - Skip phases except per Step 0c skip-rules.
 - Continue past a failed phase validation without user input.
-- Modify files inside `~/.claude/plugins/cache/**`.
+- Modify files inside `{SDLC_HOME}`. The pipeline reads its own definition; it never edits it.
 - Dispatch an agent that is not named in `EFFECTIVE_PROFILE.agents_per_phase` (or added
   via `agent_overrides` in `sdlc.local.yaml`) — not even if a project-local agent (e.g.
-  `.claude/agents/tester.md`) looks like a better fit for the phase than the profile's
+  `.codex/agents/tester.toml`) looks like a better fit for the phase than the profile's
   declared agent. This is what the Step 2 run marker and the `enforce-agent-model.sh`
   deny rule enforce; the orchestrator must not route around it by improvising a name.
 - Dispatch a phase agent with `run_in_background`. Every phase in Step 3 is synchronous
@@ -1209,6 +1293,5 @@ Hard rules:
 | Agent does not exist (referenced in profile) | Halt. Print error: `Agent '{name}' referenced by {profile} not installed`. |
 | Agent fails (exception in subagent) | Mark phase as failed in telemetry. Ask user: retry / skip / abort. |
 | Post-pipeline check fails | Report; do not retry. The user decides next steps. |
-| `mcp__skills__list_skills` unavailable | Use FS fallback: check `~/.claude/plugins/cache/{plugin}/skills/{skill}/SKILL.md` exists. |
 | Token budget exceeded | Halt at next phase boundary. Report partial telemetry. |
-| Pipeline aborted (Halt above, or user chooses **abort** at the Step 3b-special approval gate) | Delete the run marker (`.claude/.sdlc-run-active.json`, Step 2) before stopping, same as the Step 5 cleanup — otherwise its off-roster-agent deny rule stays active for up to 6h after a run that no longer exists. |
+| Pipeline aborted (Halt above, or user chooses **abort** at the Step 3b-special approval gate) | Delete the run marker (`.codex/.sdlc-run-active.json`, Step 2) before stopping, same as the Step 5 cleanup — otherwise its off-roster-agent deny rule stays active for up to 6h after a run that no longer exists. |
