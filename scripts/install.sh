@@ -74,17 +74,23 @@ fi
 
 # ── 3. hooks ────────────────────────────────────────────────────────────────
 say "3/6 hooks -> $CODEX_HOME/hooks.json"
-if [ -f "$CODEX_HOME/hooks.json" ] && ! grep -q '"_comment": "Codex hooks for codex-sdlc' "$CODEX_HOME/hooks.json"; then
-    say "     WARNING: $CODEX_HOME/hooks.json exists and was not written by this installer."
-    say "     Merge $SDLC_HOME/hooks/hooks.json manually — refusing to overwrite."
+# Merge, never overwrite and never refuse. A third-party tool (status-bar
+# indicators, telemetry agents) may already own this file. The previous
+# refuse-and-warn behaviour produced the worst outcome available: an install that
+# looks successful while model pinning and phase telemetry are silently absent.
+if [ "$DRY_RUN" = "1" ]; then
+    say "  [dry-run] merge hooks/hooks.json into $CODEX_HOME/hooks.json"
 else
     run mkdir -p "$CODEX_HOME"
-    if [ "$DRY_RUN" = "1" ]; then
-        say "  [dry-run] sed s|__SDLC_HOME__|$SDLC_HOME| hooks/hooks.json > $CODEX_HOME/hooks.json"
+    if python3 "$SDLC_HOME/scripts/merge-hooks.py" \
+         --ours "$SDLC_HOME/hooks/hooks.json" \
+         --into "$CODEX_HOME/hooks.json" \
+         --sdlc-home "$SDLC_HOME"; then
+        say "     merged (existing third-party hooks preserved)"
     else
-        sed "s|__SDLC_HOME__|$SDLC_HOME|g" "$SDLC_HOME/hooks/hooks.json" > "$CODEX_HOME/hooks.json"
+        say "     WARNING: hook merge failed — model enforcement is NOT active."
+        say "     Inspect $CODEX_HOME/hooks.json and re-run."
     fi
-    say "     wrote hooks.json"
 fi
 run chmod +x "$SDLC_HOME"/hooks/*.sh
 

@@ -37,10 +37,21 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
      tier has an explanation.
    - `agents.max_concurrent_threads_per_session`. Below 2 the aspect fan-out serialises;
      correct but slow, and worth stating.
-   - Whether `{SDLC_HOME}/hooks/enforce-agent-model.sh` appears in `$CODEX_HOME/hooks.json`
-     under `PreToolUse`, and what its `matcher` is. A `matcher` of `".*"` means the hook
-     runs on every tool call — workable but wasteful; it should name the spawn tool.
-     A missing entry means nothing pins the declared tier.
+   - **Hook registration.** Read `$CODEX_HOME/hooks.json` and count groups carrying the
+     `_codex_sdlc` marker. Expect three: `PreToolUse`, `PostToolUse`, `SubagentStop`.
+
+     | Finding | Meaning |
+     |---|---|
+     | 3 marked groups | enforcement active |
+     | 0 marked groups, file exists with other content | **another tool owns this file and the install did not merge.** Model pinning and phase telemetry are both off; the tiers in telemetry are declarations, not observations. Fix: `bash {SDLC_HOME}/scripts/install.sh` — it merges and preserves third-party entries |
+     | file absent | never installed |
+     | `PreToolUse` matcher is `".*"` | works, but runs a script on every tool call; narrow it to the spawn tool name |
+
+     Also list any **third-party** hook groups (those without the marker), with event and
+     command. They are not a problem in themselves, but a hook belonging to another tool
+     that returns non-JSON on a stop-family event makes Codex report
+     `hook returned invalid stop hook JSON output` at the end of every turn — an error that
+     looks like it comes from this pipeline and does not.
    - Any `[agents.<name>]` entry in `config.toml` whose `config_file` points at a path that
      no longer exists — a stale registration silently falls back to the default role.
 

@@ -5,7 +5,21 @@
 # orchestrator believes it dispatched. Step 5-reconcile of the orchestrator
 # compares the two; a mismatch means the PreToolUse model-pinning hook did not
 # fire and every tier figure in the run is fiction.
+#
+# ⚠️ Every exit path MUST print a valid JSON object. Codex validates the output of
+# stop-family hooks and rejects an empty stdout with "hook returned invalid stop
+# hook JSON output" — exit 0 with no output is NOT treated as "no opinion" the way
+# it is in Claude Code. The EXIT trap below is what guarantees that, because this
+# script has several early returns.
 set -uo pipefail
+
+EMITTED=0
+emit() {
+    [ "$EMITTED" = "1" ] && return 0
+    EMITTED=1
+    printf '{"continue":true,"suppressOutput":true}\n'
+}
+trap emit EXIT
 
 marker="${PWD}/.codex/.sdlc-run-active.json"
 [ -f "$marker" ] || exit 0

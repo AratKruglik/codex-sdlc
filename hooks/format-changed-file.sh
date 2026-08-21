@@ -10,8 +10,18 @@
 #     "tool_input": { "file_path": "..." }, ... }
 #
 # Formatter selection is data, not code: see formatters.conf next to this file.
-# Always exits 0 — a formatter must never block the pipeline.
+# Always exits 0 — a formatter must never block the pipeline. And every exit path
+# prints a valid JSON object: Codex validates hook output and rejects an empty
+# stdout, so "silently did nothing" must still be spelled out in JSON.
 set -uo pipefail
+
+EMITTED=0
+emit() {
+    [ "$EMITTED" = "1" ] && return 0
+    EMITTED=1
+    printf '{"continue":true,"suppressOutput":true}\n'
+}
+trap emit EXIT
 
 HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONF="${HOOK_DIR}/formatters.conf"

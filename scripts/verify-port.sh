@@ -170,6 +170,39 @@ else
     fail "re-run: INSTALL_MODE=copy bash scripts/install.sh"
 fi
 
+# ── 8. hook registration ──────────────────────────────────────────────────
+# Same blind spot as check 7: hooks can be present and correct in this repo while
+# absent from the file Codex actually reads, and nothing in-repo would notice.
+section "8. hook registration"
+CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
+hooks_file="$CODEX_HOME/hooks.json"
+if [ ! -f "$hooks_file" ]; then
+    printf '  \033[33mskip\033[0m %s does not exist — run scripts/install.sh\n' "$hooks_file"
+elif ! command -v python3 >/dev/null 2>&1; then
+    printf '  \033[33mskip\033[0m python3 unavailable\n'
+else
+    counts=$(python3 - "$hooks_file" <<'PY'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1]))
+except Exception:
+    print("0 0"); sys.exit(0)
+ours = sum(1 for v in d.get("hooks", {}).values() for g in v if g.get("_codex_sdlc"))
+theirs = sum(1 for v in d.get("hooks", {}).values() for g in v if not g.get("_codex_sdlc"))
+print(ours, theirs)
+PY
+)
+    ours=$(echo "$counts" | awk '{print $1}'); theirs=$(echo "$counts" | awk '{print $2}')
+    if [ "$ours" = "3" ]; then
+        pass "3 codex-sdlc hook groups registered ($theirs third-party preserved)"
+    elif [ "$ours" = "0" ]; then
+        fail "no codex-sdlc hooks in $hooks_file ($theirs third-party group(s) present)"
+        fail "model pinning and phase telemetry are INACTIVE — run scripts/install.sh"
+    else
+        fail "expected 3 codex-sdlc hook groups, found $ours in $hooks_file"
+    fi
+fi
+
 # ── summary ─────────────────────────────────────────────────────────────────
 printf '\n'
 if [ "$FAILURES" = "0" ]; then
