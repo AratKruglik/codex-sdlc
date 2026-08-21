@@ -44,7 +44,23 @@ as validated until all of it passes.
 2. **`schemas/plugin.schema.json` deleted.** It validated a Claude Code plugin
    manifest, and ADR-02 removes plugins from the port entirely.
 
-3. **Skills migration clobbered the ported orchestrator once.** The upstream
+3. **`architect-conventions` prefixed after review.** It was initially kept
+   unprefixed as a "core" skill, which contradicted ADR-09's own collision rationale
+   while 68 siblings carried the prefix. Renamed to `sdlc-architect-conventions`;
+   the converter rewrites the 42 agent bodies that reference it.
+
+4. **`scripts/migrate-skills.py` added.** The skills migration was originally an
+   ad-hoc loop. It is now a script with a `PROTECTED` set, because the prose warning
+   in `AGENTS.md` is exactly the kind of guard that already failed once (see 5).
+
+5. **`verify-port.sh` check 7 added.** Checks 1-6 all look inside the repository and
+   therefore cannot see the install boundary: a skill can be present, valid, and still
+   invisible to Codex if it is not reachable from `$SKILLS_ROOT`. Check 7 skips when
+   nothing is installed and fails on a *partial* install, which is the dangerous state.
+   `install.sh` gained `INSTALL_MODE=copy` for environments where symlinks in the
+   discovery root are not followed.
+
+6. **Skills migration clobbered the ported orchestrator once.** The upstream
    `plugins/sdlc/skills/` tree contains `pipeline-orchestrator`, `batch-pipeline`
    and `architect-conventions`; a glob-and-copy loop restored the unported copies
    over the ported ones. Recovered from git and documented in `AGENTS.md`. Anyone
