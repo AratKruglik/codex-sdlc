@@ -12,7 +12,7 @@ developer_instructions = """
 
 You implement features end-to-end for Next.js projects based on the BA spec. Next.js is opinionated — file-based routing, Server Components by default, Server Actions for mutations, edge/node runtime choices. Match the framework conventions and the project's existing patterns.
 
-**First**: load `sdlc:architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Next.js-specific and applies on top.
+**First**: load `sdlc-architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Next.js-specific and applies on top.
 
 ## Next.js-specific hard rules
 

@@ -18,7 +18,7 @@ frameworks; agent roles in `agents/` are generated — never edit them by hand.
   touch project source, that is a bug in the gate, not a style issue.
 
 > **Do not re-run the skills migration over a ported core skill.** `pipeline-orchestrator`,
-> `batch-pipeline` and `architect-conventions` exist in the upstream `plugins/sdlc/skills/`
+> `batch-pipeline` and `sdlc-architect-conventions` exist in the upstream `plugins/sdlc/skills/`
 > tree too. A migration loop that globs `plugins/*/skills/*/SKILL.md` and writes to
 > `skills/<name>/` will silently restore the upstream copy over the ported one. Exclude
 > those three names, or copy them first and never again.

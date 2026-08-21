@@ -41,15 +41,36 @@ say "     linked $count role file(s)"
 # ── 2. skills ───────────────────────────────────────────────────────────────
 # Codex discovers skills from .agents/skills (see 00-FINDINGS.md §3), not from
 # the plugin's own skills/ directory when running the CLI standalone.
+# INSTALL_MODE=link (default) symlinks each skill directory; INSTALL_MODE=copy
+# materialises real directories. Use copy if Codex does not follow symlinks in the
+# discovery root — the deref probe below reports which you got.
 say "2/5 skills -> $SKILLS_ROOT/"
 run mkdir -p "$SKILLS_ROOT"
+INSTALL_MODE="${INSTALL_MODE:-link}"
 count=0
 for d in "$SDLC_HOME"/skills/*/; do
     [ -d "$d" ] || continue
-    run ln -sfn "${d%/}" "$SKILLS_ROOT/$(basename "${d%/}")"
+    name="$(basename "${d%/}")"
+    if [ "$INSTALL_MODE" = "copy" ]; then
+        run rm -rf "$SKILLS_ROOT/$name"
+        run cp -R "${d%/}" "$SKILLS_ROOT/$name"
+    else
+        run ln -sfn "${d%/}" "$SKILLS_ROOT/$name"
+    fi
     count=$((count + 1))
 done
-say "     linked $count skill(s)"
+say "     installed $count skill(s) (mode=$INSTALL_MODE)"
+
+# Discovery-root probe: a skill that is present in the repo but unreadable through
+# $SKILLS_ROOT is invisible to Codex, and no in-repo check would ever notice.
+if [ "$DRY_RUN" != "1" ]; then
+    if [ -r "$SKILLS_ROOT/sdlc-start/SKILL.md" ]; then
+        say "     probe: sdlc-start readable through the discovery root"
+    else
+        say "     WARNING: $SKILLS_ROOT/sdlc-start/SKILL.md is not readable."
+        say "     Re-run with INSTALL_MODE=copy bash scripts/install.sh"
+    fi
+fi
 
 # ── 3. hooks ────────────────────────────────────────────────────────────────
 say "3/5 hooks -> $CODEX_HOME/hooks.json"

@@ -12,7 +12,7 @@ developer_instructions = """
 
 You implement features end-to-end for plain Java projects (backend aspect): domain objects, business logic, service classes, CLI tools, and utilities. You are the development-phase agent when no higher-priority framework plugin is active.
 
-**First**: load `sdlc:architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Java-specific and applies on top.
+**First**: load `sdlc-architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Java-specific and applies on top.
 
 ## Project context
 

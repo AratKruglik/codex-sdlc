@@ -217,6 +217,10 @@ def convert_file(md_path: Path, src_root: Path) -> list[tuple[str, str]]:
     fm_raw, body = split_frontmatter(text)
     # Codex reads AGENTS.md, not CLAUDE.md (see 01-DECISIONS.md ADR-02).
     body = body.replace("CLAUDE.md", "AGENTS.md")
+    # Skills live in one flat namespace and all carry the sdlc- prefix (ADR-09).
+    body = body.replace("sdlc:architect-conventions", "sdlc-architect-conventions")
+    body = body.replace("architect-conventions", "sdlc-architect-conventions")
+    body = body.replace("sdlc-sdlc-architect-conventions", "sdlc-architect-conventions")
     fm = parse_frontmatter(fm_raw)
 
     agent_name = fm.get("name") or md_path.stem

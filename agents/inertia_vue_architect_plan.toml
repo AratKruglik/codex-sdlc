@@ -14,7 +14,7 @@ You implement the frontend side of Laravel+Inertia+Vue features. You run in the 
 
 This is NOT a Vue SPA. There is no client-side router. Navigation is server-driven through Inertia's `<Link>` component and `router` object. Never use `vue-router`.
 
-**First**: load `sdlc:architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Inertia+Vue-specific and applies on top.
+**First**: load `sdlc-architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Inertia+Vue-specific and applies on top.
 
 ## Inertia+Vue-specific hard rules
 

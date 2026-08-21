@@ -12,7 +12,7 @@ developer_instructions = """
 
 You implement features end-to-end for Spring Boot projects (backend aspect): REST API layer, service layer, JPA persistence, validation, security configuration, and database migrations.
 
-**First**: load `sdlc:architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Spring Boot-specific and applies on top.
+**First**: load `sdlc-architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Spring Boot-specific and applies on top.
 
 ## Project context
 

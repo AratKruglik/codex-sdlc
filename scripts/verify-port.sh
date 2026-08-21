@@ -138,6 +138,38 @@ else
     pass "no leftover Claude Code identifiers"
 fi
 
+
+# ── 7. discovery-root reachability ────────────────────────────────────────
+# The first six checks all look inside this repo. None of them can tell whether
+# Codex can actually SEE these skills: discovery happens from $SKILLS_ROOT, not
+# from here. Skipped when nothing is installed yet.
+section "7. discovery-root reachability"
+SKILLS_ROOT="${SKILLS_ROOT:-$HOME/.agents/skills}"
+total=0; reachable=0; unreachable=0; missing_names=""
+for d in skills/*/; do
+    name="$(basename "${d%/}")"
+    total=$((total + 1))
+    if [ -r "$SKILLS_ROOT/$name/SKILL.md" ]; then
+        reachable=$((reachable + 1))
+    else
+        unreachable=$((unreachable + 1))
+        [ "$unreachable" -le 5 ] && missing_names="$missing_names $name"
+    fi
+done
+
+if [ "$reachable" = "0" ]; then
+    # Nothing installed yet. Not a defect in the repo — say so and move on.
+    printf '  \033[33mskip\033[0m not installed (0/%s skills at %s) — run scripts/install.sh\n' \
+        "$total" "$SKILLS_ROOT"
+elif [ "$unreachable" = "0" ]; then
+    pass "all $total skills reachable from $SKILLS_ROOT"
+else
+    # Partially installed: this is the failure mode worth catching — a stale or
+    # broken install where some skills resolve and others silently do not.
+    fail "$unreachable of $total skills unreachable at $SKILLS_ROOT (e.g.$missing_names)"
+    fail "re-run: INSTALL_MODE=copy bash scripts/install.sh"
+fi
+
 # ── summary ─────────────────────────────────────────────────────────────────
 printf '\n'
 if [ "$FAILURES" = "0" ]; then
