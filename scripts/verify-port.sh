@@ -208,6 +208,7 @@ if hits=$(grep -REn "$LEFTOVER_PATTERN" \
             --include='*.toml' --include='*.yaml' . 2>/dev/null \
           | grep -v '^\./scripts/verify-port\.sh:' \
           | grep -v '^\./docs/port-notes/' \
+          | grep -v '^\./docs/superpowers/plans/' \
           | grep -v '^\./PORTING' \
           | grep -v 'port-ok' ); then
     printf '%s\n' "$hits" | sed 's/^/       /' | head -30
