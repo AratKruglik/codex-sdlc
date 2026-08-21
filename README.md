@@ -273,9 +273,15 @@ scripts/             converters, install, verify, batch runner
 ## Verifying a change
 
 ```bash
-bash scripts/verify-port.sh              # 6 structural checks, must stay green
+bash scripts/verify-port.sh              # 8 structural checks, must stay green
 bash hooks/test-enforce-agent-model.sh   # 8 hook behaviour tests
 bash scripts/test-detect-git-flow.sh     # 48 git-flow detection tests
 bash scripts/test-laravel-boost-launcher.sh  # 8 MCP runtime detection tests
 bash scripts/test-task-typing.sh         # 13 task-type classification tests
+bash scripts/test-schema-validation.sh    # workflow/stack schema validation tests
+bash scripts/test-install.sh              # isolated installer end-to-end tests
+bash scripts/check-verification-counts.sh # README/script count drift detector
 ```
+
+CI (`.github/workflows/ci.yml`) runs this same suite on Ubuntu with Python 3.12,
+plus ShellCheck and a non-blocking Markdown lint pass.
