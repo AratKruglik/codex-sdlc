@@ -3,9 +3,10 @@
 #
 # Checks, in order:
 #   1. every agents/*.toml parses and carries the required keys
-#   2. every agent named in stacks/*.md has a matching role file
+#   2. every stacks/*.md validates against schemas/stack.schema.json and every
+#      agent it names has a matching role file
 #   3. every skills/*/SKILL.md has name + description frontmatter
-#   4. every workflows/*.yaml parses and has a phases list
+#   4. every workflows/*.yaml validates against schemas/workflow.schema.json
 #   5. hooks are executable and contain no Claude-Code-only tokens
 #   6. no Claude-Code identifiers survive anywhere in the tree
 #
@@ -59,25 +60,39 @@ PY
     fi
 fi
 
-# ── 2. stack profile -> agent cross-reference ───────────────────────────────
-section "2. stack profile agent references"
+# ── 2. stack profile frontmatter + agent references ─────────────────────────
+section "2. stack profile frontmatter + agent references"
 missing_refs=0
-for profile in stacks/*.md; do
-    [ -e "$profile" ] || continue
-    # agent identifiers: snake_case tokens after a known phase/aspect key
-    refs=$(grep -Eo '^[[:space:]]*(-[[:space:]]*)?(business_analysis|development|database|qa|security|documentation|testing|infra|messaging|backend|frontend|agent)[[:space:]]*:[[:space:]]*[a-z0-9_]+' "$profile" \
-           | sed 's/.*:[[:space:]]*//' | sort -u)
-    for ref in $refs; do
-        case "$ref" in
-            backend|frontend|database|testing|infra|messaging) continue ;;
-        esac
-        if [ ! -f "agents/${ref}.toml" ]; then
-            fail "$profile references agent '$ref' with no agents/${ref}.toml"
-            missing_refs=$((missing_refs + 1))
+schema_bad=0
+if ! command -v python3 >/dev/null 2>&1; then
+    fail "python3 not available — cannot validate stack profiles"
+else
+    for profile in stacks/*.md; do
+        [ -e "$profile" ] || continue
+        out=$(python3 scripts/validate-schema.py stack "$profile" 2>&1)
+        status=$?
+        if [ "$status" = "2" ]; then
+            printf '%s\n' "$out" | sed 's/^/       /'
+            fail "PyYAML/jsonschema not installed — cannot validate $profile"
+            schema_bad=$((schema_bad + 1))
+            continue
         fi
+        if [ "$status" != "0" ]; then
+            printf '%s\n' "$out" | grep '^BAD' | sed 's/^BAD /       /'
+            fail "$profile: frontmatter or agents-per-phase section invalid"
+            schema_bad=$((schema_bad + 1))
+            continue
+        fi
+        agents_json=$(printf '%s\n' "$out" | sed -n 's/^OK [^ ]* agents=\(\[.*\]\)$/\1/p')
+        for ref in $(printf '%s' "$agents_json" | python3 -c 'import json, sys; print("\n".join(json.load(sys.stdin)))'); do
+            if [ ! -f "agents/${ref}.toml" ]; then
+                fail "$profile references agent '$ref' with no agents/${ref}.toml"
+                missing_refs=$((missing_refs + 1))
+            fi
+        done
     done
-done
-[ "$missing_refs" = "0" ] && pass "all agent references resolve"
+    [ "$missing_refs" = "0" ] && [ "$schema_bad" = "0" ] && pass "all stack profiles valid against schemas/stack.schema.json; all agent references resolve"
+fi
 
 # ── 3. skills ───────────────────────────────────────────────────────────────
 section "3. skills"
@@ -172,16 +187,31 @@ done
 
 # ── 4. workflows ────────────────────────────────────────────────────────────
 section "4. workflow recipes"
-wf_bad=0
-wf_count=0
+wf_files=()
 for w in workflows/*.yaml; do
     [ -e "$w" ] || continue
     case "$w" in */test-fixtures/*) continue ;; esac
-    wf_count=$((wf_count + 1))
-    grep -qE '^name:'   "$w" || { fail "$w: no name:";   wf_bad=$((wf_bad + 1)); }
-    grep -qE '^phases:' "$w" || { fail "$w: no phases:"; wf_bad=$((wf_bad + 1)); }
+    wf_files+=("$w")
 done
-[ "$wf_bad" = "0" ] && pass "$wf_count workflow recipe(s) valid"
+if [ "${#wf_files[@]}" = "0" ]; then
+    fail "no workflow recipes found under workflows/*.yaml"
+elif ! command -v python3 >/dev/null 2>&1; then
+    fail "python3 not available — cannot validate workflow schemas"
+else
+    out=$(python3 scripts/validate-schema.py workflow "${wf_files[@]}" 2>&1)
+    status=$?
+    if [ "$status" = "2" ]; then
+        printf '%s\n' "$out" | sed 's/^/       /'
+        fail "PyYAML/jsonschema not installed — cannot validate workflow schemas"
+    else
+        printf '%s\n' "$out" | grep '^BAD' | sed 's/^BAD /       /'
+        if [ "$status" = "0" ]; then
+            pass "${#wf_files[@]} workflow recipe(s) valid against schemas/workflow.schema.json"
+        else
+            fail "$(printf '%s\n' "$out" | grep -c '^BAD') workflow recipe schema violation(s)"
+        fi
+    fi
+fi
 
 # ── 5. hooks ────────────────────────────────────────────────────────────────
 section "5. hooks"

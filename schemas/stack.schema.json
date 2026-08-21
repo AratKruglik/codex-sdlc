@@ -41,6 +41,10 @@
       "minItems": 0,
       "maxItems": 6
     },
+    "source_plugin": {
+      "type": "string",
+      "description": "Name of the plugin this profile shipped from, for provenance/debugging. Not used by detection or resolution logic."
+    },
     "detect": {
       "type": "object",
       "description": "Auto-detect rules. Use `any` for OR, `all` for AND.",
