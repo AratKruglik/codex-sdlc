@@ -11,7 +11,7 @@ List every `stack.md` profile registered in installed plugins. Shows which one w
 
 1. Use `Glob` to find all stack profiles:
    ```
-   {SDLC_HOME}/
+   {SDLC_HOME}/stacks/*.md
    ```
 2. For each profile found:
    - `Read` the file.
