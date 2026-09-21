@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — first tagged release
+
+Declares `codex-sdlc` version `1.0.0` as the first tagged release of this
+repository. No previous version of this port was ever tagged in git (only
+`v0.1.0` existed); this release consolidates the prior `2.0.0`-labeled work
+under `1.0.0`.
+
 ## 2.0.0 — upstream 2.0 parity and native Codex marketplace
 
 Ported from `AratKruglik/claude-sdlc` release `2.0.0`, commit

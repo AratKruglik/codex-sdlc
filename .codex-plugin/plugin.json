@@ -1,6 +1,6 @@
 {
   "name": "codex-sdlc",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Universal SDLC orchestration for Codex with automatic stack detection, provider composition, specialized roles, resumable workflows and review gates.",
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",

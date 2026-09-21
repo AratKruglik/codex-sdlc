@@ -237,7 +237,7 @@ portable = json.loads((root / 'plugin.json').read_text())
 compat = json.loads((root / '.codex-plugin/plugin.json').read_text())
 market = json.loads((root / '.agents/plugins/marketplace.json').read_text())
 assert portable['name'] == compat['name'] == 'codex-sdlc'
-assert portable['version'] == compat['version'] == '2.0.0'
+assert portable['version'] == compat['version'] == '1.0.0'
 assert portable['extensions']['com.openai']['hooks'] == './hooks/hooks.json'
 assert compat['hooks'] == './hooks/hooks.json'
 assert market['plugins'][0]['source'] == {'source': 'local', 'path': './'}
@@ -247,7 +247,7 @@ then
     fail "native plugin or marketplace manifest contract failed"
     runtime_bad=$((runtime_bad + 1))
 fi
-[ "$runtime_bad" = "0" ] && pass "stack/dependency resolver tests and Codex 2.0.0 marketplace manifests valid"
+[ "$runtime_bad" = "0" ] && pass "stack/dependency resolver tests and Codex 1.0.0 marketplace manifests valid"
 
 # ── 5. hooks ────────────────────────────────────────────────────────────────
 section "5. hooks"
