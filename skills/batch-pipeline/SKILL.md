@@ -47,8 +47,8 @@ the target branch, which is outside this skill's scope.
 
 ## Branch naming
 
-Unlike the Claude Code implementation, this runner creates the worktree and its branch
-itself (`{SDLC_HOME}/scripts/batch-run.sh`), so batch branches follow the project's
+This runner creates each worktree and branch itself
+(`{SDLC_HOME}/scripts/batch-run.sh`), so batch branches follow the project's
 convention from `references/GIT-FLOW.md` Step E. The PR base is still derived from the
 task type and the detected branching model, not from the branch name.
 
@@ -124,7 +124,7 @@ lower bound when deciding whether to proceed.
 🚨 **MUST PRINT VERBATIM:**
 
 ```
-💰 Estimated budget: ~{total} output tokens across {N} tasks ({M} groups, {P} run in parallel)
+🧮 Estimated budget: ~{total} output tokens across {N} tasks ({M} groups, {P} run in parallel)
    Proceed? (yes / adjust / abort)
 ```
 
@@ -208,8 +208,8 @@ Each agent's prompt:
 ```
 Task: {original task text, complexity hint stripped}
 
-Use the Skill tool to load and execute the `pipeline-orchestrator` skill for
-this single task, exactly as $sdlc-start would. Stack override: {forced_stack
+Read and execute the `pipeline-orchestrator` SKILL.md for this single task,
+exactly as $sdlc-start would. Stack override: {forced_stack
 or "auto-detect"}.
 
 BATCH MODE OVERRIDE: you are running unattended as part of a batch dispatch.
@@ -251,8 +251,8 @@ abort remaining batch.
 
 ### Step 6 — Aggregation and summary
 
-Collect each dispatched agent's compact summary — including the `worktree`
-path and `branch` reported back by the `Agent` tool result — into
+Collect each `codex exec` process's final JSONL result plus the `worktree`
+path and branch printed by `batch-run.sh` into
 `docs/plans/_batch/{batch_run_id}/summary.json`:
 
 ```json
@@ -292,9 +292,8 @@ Worktrees (one per task, printed by batch-run.sh):
 Remove a worktree with: git worktree remove {worktree_path}  (after merging or discarding the PR)
 ```
 
-Worktrees for tasks with no changes are cleaned up automatically by the
-`Agent` tool. For tasks that did produce changes, do not delete the worktree
-automatically — the user reviews/merges the PR first, then removes it manually.
+Keep every created worktree for inspection. The user reviews or merges the PR,
+then removes the worktree manually.
 
 ---
 
@@ -304,7 +303,7 @@ You **never**:
 
 - Edit project source files directly. Dispatched agents handle that inside their worktrees.
 - Manually run `git worktree add` for isolation — always use `{SDLC_HOME}/scripts/batch-run.sh`; prose instructions about cwd do not actually change a dispatched agent's working directory.
-- Skip the cost-estimate confirmation (Step 3), except when `dry_run == true`.
+- Skip the token-estimate confirmation (Step 3), except when `dry_run == true`.
 - Skip disclosing the dev-plan auto-approval trade-off in the Step 3 confirmation — it must be visible before the user types `yes`.
 - Continue to the next group if ALL tasks in the previous group failed — ask the user first.
 - Proceed with a group if isolation setup failed for every task in it.

@@ -16,6 +16,7 @@ description: |
   - Routing state (see angular-routing).
   - Form state (see angular-forms).
   - Testing state (see angular-testing).
+paths: ["src/**/*.ts"]
 ---
 
 # Angular State + RxJS Patterns

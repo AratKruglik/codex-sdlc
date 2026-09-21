@@ -11,8 +11,9 @@ description: |
 
   Do NOT use this skill for:
   - Framework-specific idioms (Eloquent, Doctrine, Symfony services, Laravel facades — those live in framework plugin skills).
-  - Composer / autoloading / dependency management — see php-foundation:composer-tooling.
-  - Testing patterns — see php-foundation:php-testing.
+  - Composer / autoloading / dependency management — see sdlc-composer-tooling.
+  - Testing patterns — see sdlc-php-testing.
+paths: ["**/*.php"]
 ---
 
 # PHP Conventions (stack-agnostic, PHP 8.1+)

@@ -12,13 +12,14 @@ description: |
 
   Do NOT use this skill for:
   - Framework-specific idioms (Django ORM, FastAPI routers, Flask blueprints — those live in framework plugin skills).
-  - Packaging and dependency management — see python-foundation:python-tooling.
-  - Testing patterns — see python-foundation:pytest-testing.
+  - Packaging and dependency management — see sdlc-python-tooling.
+  - Testing patterns — see sdlc-pytest-testing.
+paths: ["**/*.py"]
 ---
 
 # Python Conventions (stack-agnostic, Python 3.10+)
 
-This skill encodes idioms that reduce bugs and improve readability in any Python codebase. Apply alongside the active framework plugin's conventions skill (e.g., `django-plugin:django-conventions`, `fastapi-plugin:fastapi-conventions`).
+This skill encodes idioms that reduce bugs and improve readability in any Python codebase. Apply alongside the active framework plugin's conventions skill (e.g., `sdlc-django-conventions`, `sdlc-fastapi-conventions`).
 
 ## Detection
 

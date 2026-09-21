@@ -1,3 +1,10 @@
+# Historical v0.1 port decisions
+
+> These decisions describe the initial v0.1 port from claude-sdlc 1.4.1. Codex
+> subsequently added documented native marketplace and hook contracts, and upstream
+> 2.0 introduced provider composition. Current decisions are in
+> [`v2/DECISIONS.md`](v2/DECISIONS.md).
+
 # Рішення порту (ADR)
 
 Кожне рішення тут — відповідь на конкретну прогалину між Claude Code і Codex,

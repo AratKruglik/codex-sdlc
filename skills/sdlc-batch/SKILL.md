@@ -38,7 +38,7 @@ Print verbatim:
 
 ### Step 2 — Invoke the batch-pipeline skill
 
-Use the Skill tool to load and execute the `batch-pipeline` skill. Pass:
+Read and execute the `batch-pipeline` SKILL.md. Pass:
 - Parsed task list
 - `forced_stack` flag
 - `dry_run` flag
@@ -48,7 +48,7 @@ Use the Skill tool to load and execute the `batch-pipeline` skill. Pass:
 ### Step 3 — Hard rules during batch
 
 - Do NOT edit project source files directly. Worker agents handle that inside their worktrees.
-- Do NOT skip the cost-estimate confirmation (Step 3 in the skill). Always wait for user `yes` / `adjust` / `abort`.
+- Do NOT skip the token-estimate confirmation (Step 3 in the skill). Always wait for user `yes` / `adjust` / `abort`.
 - Do NOT continue to the next group if ALL tasks in the previous group failed — ask the user first.
 - Do NOT proceed if worktree creation fails for all tasks in a group.
 

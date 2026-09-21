@@ -9,24 +9,38 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
 
 ## What this command does
 
-1. **Locate the runtime dependencies file.** Read `{SDLC_HOME}/runtime-dependencies.json` —
-   there is exactly one such file (per-plugin declarations were merged at port time, see
-   `pipeline-orchestrator/SKILL.md` Step 0a "Full scan (cache miss)", ADR-02).
+1. **Locate the runtime dependencies file.** Read `{SDLC_HOME}/runtime-dependencies.json`.
+   It declares optional capabilities from other Codex marketplaces; the stack provider
+   dependency graph is already bundled and is resolved separately in step 3.
 
    If it does not exist, print `🔌 Dependency preflight: no runtime-dependencies.json found.` and skip step 2.
 
-2. **Run the same preflight algorithm as Step 0a in `pipeline-orchestrator/SKILL.md`** (Step 0a-2 through 0a-3 — enumerate available skills by globbing `{SDLC_HOME}/skills/{skill_name}/SKILL.md` for each dependency's declared `skills_used`, then compute per-dependency status). DO NOT enforce policy in `$sdlc-doctor` — `block` does NOT exit here. Just collect status.
+2. **Run the same resolver as the orchestrator:**
 
-3. **Locate active stack profiles.** Reuse Step 0b logic from the orchestrator: `Glob {SDLC_HOME}/stacks/*.md`, parse frontmatter, evaluate detect rules against the current project. Identify the primary profile that would be selected.
+   ```bash
+   python3 {SDLC_HOME}/scripts/check-runtime-dependencies.py \
+     --declarations {SDLC_HOME}/runtime-dependencies.json
+   ```
+
+   It uses `codex plugin list --json` for installed/enabled state and verifies the
+   declared skill files in the installed snapshot or shared skill roots. Do not
+   enforce policy in `$sdlc-doctor`; collect and report every status.
+
+3. **Resolve active stack profiles.** Run
+   `python3 {SDLC_HOME}/scripts/detect-stack.py --repo .` and report its
+   primary profile, aspect winners, ties, provider dependency closure, selected
+   agents/skills and parse errors. This is the same executable contract as the
+   orchestrator; do not reproduce detection in prose.
 
 4. **Read token baseline.** Try `<repo>/docs/token-baseline.md`. If it has a fenced JSON block tagged `summary` (e.g. ```` ```json summary ````) parse and extract `avg_output_tokens_per_medium_run`, `p90_output_tokens_per_medium_run`, `cache_hit_ratio`, `runs_aggregated`.
 
    If the file is absent, seed it by copying the template shipped with this plugin — `{SDLC_HOME}/templates/token-baseline.md` — to `<repo>/docs/token-baseline.md`, then report the "not yet baselined" state it contains. This is the one write `$sdlc-doctor` performs; it creates a scaffold and never overwrites an existing file. If the template cannot be located, fall back to reporting "no baseline file and no template found" and continue.
 
-5. **Check model-routing integrity.** The pipeline's two enforcement layers (orchestrator
-   Step 3b-3 and the `enforce-agent-model.sh` PreToolUse hook) are not the final word on
-   which model a subagent runs. Codex resolves it as explicit spawn value → `[agents]`
-   defaults → parent session value. Report:
+5. **Check model-routing integrity.** Named Codex role files are authoritative for
+   their model and reasoning effort. Native-only installs use the orchestrator's
+   bundled-role mode: generated role instructions plus an explicit model/effort on a
+   `default` subagent. The hook only corrects an explicit mismatch exposed in a
+   lifecycle payload. Report:
 
    - `agents.enabled` in `$CODEX_HOME/config.toml`. If `false`, **no subagent spawns at
      all** — the pipeline runs as one context, every phase on the session model, and every
@@ -37,15 +51,20 @@ Snapshot of the pipeline's runtime environment. Reuses the same Step 0a prefligh
      tier has an explanation.
    - `agents.max_concurrent_threads_per_session`. Below 2 the aspect fan-out serialises;
      correct but slow, and worth stating.
-   - **Hook registration.** Read `$CODEX_HOME/hooks.json` and count groups carrying the
-     `_codex_sdlc` marker. Expect three: `PreToolUse`, `PostToolUse`, `SubagentStop`.
+   - **Hook registration.** First use `codex plugin list --json` to determine whether
+     `codex-sdlc` is installed and enabled natively. Native hooks come from the
+     installed plugin snapshot and may not be copied into `$CODEX_HOME/hooks.json`.
+     For a compatibility install, read `$CODEX_HOME/hooks.json` and count groups
+     carrying the `_codex_sdlc` marker. Expect SessionStart, three PreToolUse groups,
+     PostToolUse, SubagentStart and SubagentStop (seven groups total).
 
      | Finding | Meaning |
      |---|---|
-     | 3 marked groups | enforcement active |
+     | native plugin enabled and hooks trusted | bundled stack cache, guards, formatting and telemetry active |
+     | 7 marked compatibility groups | globally registered stack cache, guards, formatting and telemetry active |
      | 0 marked groups, file exists with other content | **another tool owns this file and the install did not merge.** Model pinning and phase telemetry are both off; the tiers in telemetry are declarations, not observations. Fix: `bash {SDLC_HOME}/scripts/install.sh` — it merges and preserves third-party entries |
      | file absent | never installed |
-     | `PreToolUse` matcher is `".*"` | works, but runs a script on every tool call; narrow it to the spawn tool name |
+     | broad `PreToolUse` matcher | works, but should be narrowed to the tool family each guard consumes |
 
      Also list any **third-party** hook groups (those without the marker), with event and
      command. They are not a problem in themselves, but a hook belonging to another tool
@@ -127,30 +146,31 @@ Dependencies (from runtime-dependencies.json):
     status: ❌ missing
     missing skills: code-style, internal-api-style
     install:
-      /plugin marketplace add acme/internal-tools
-      /plugin install acme-internal@acme-internal-tools
+      codex plugin marketplace add acme/internal-tools
+      codex plugin add acme-internal@acme-internal-tools
 
 Stack profiles:
   🎯 active: laravel (priority=100, from laravel-plugin/stack.md)
   also installed: vanilla (priority=0)
 
 Token baseline (docs/token-baseline.md, last updated 2026-05-04, 22 runs):
-  avg medium-run: $1.62
-  p90 medium-run: $2.31
+  avg medium-run output: 44,800 tokens
+  p90 medium-run output: 68,200 tokens
   cache hit ratio: 0.61
   note: subagent phases only — orchestrator overhead is not metered
 
 Model routing:
   ⚠️  agents.enabled = false — NO subagents spawn; every phase runs on the session model.
-      Every phase will run on opus regardless of agent frontmatter.
-      Cost estimates in README/telemetry do not apply while this is set.
+      Every phase will run in the parent context instead of its registered role.
+      Per-dispatch telemetry does not apply while this is set.
   declared tiers for active profile (laravel):
-    business-analyst    opus
-    laravel-architect   opus (plan) / sonnet (implement)
-    artisan-specialist  sonnet
-    qa-engineer         sonnet
-    security-analyst    opus
-    document-writer     haiku
+    business_analyst         gpt-5.6-sol/high
+    laravel_architect_plan  gpt-5.6-sol/high
+    laravel_architect       gpt-5.6-terra/medium
+    artisan_specialist      gpt-5.6-terra/low
+    qa_engineer             gpt-5.6-terra/medium
+    security_analyst        gpt-5.6-sol/xhigh
+    document_writer         gpt-5.6-luna/low
 
 Local-agent shadowing:
   ⚠️  .codex/agents/developer.toml shadows profile role 'developer'
@@ -205,15 +225,15 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
       "policy": "block",
       "missing_skills": ["code-style", "internal-api-style"],
       "install_command": [
-        "/plugin marketplace add acme/internal-tools",
-        "/plugin install acme-internal@acme-internal-tools"
+        "codex plugin marketplace add acme/internal-tools",
+        "codex plugin add acme-internal@acme-internal-tools"
       ]
     }
   },
   "stack": {
-    "active_profile": "laravel",
-    "primary_priority": 100,
-    "all_installed": ["vanilla", "laravel"]
+    "primary_profile": "laravel",
+    "active_profiles": {"backend": "laravel", "database": "laravel"},
+    "providers": ["sdlc", "php-foundation", "laravel-plugin"]
   },
   "token_baseline": {
     "available": true,
@@ -228,7 +248,7 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
     "agents_enabled": true,
     "default_subagent_model": "gpt-5.6-terra",
     "enforcement_hook_registered": true,
-    "enforcement_hook_matcher": "^spawn_agent$",
+    "enforcement_hook_matcher": "spawn_agent|Agent",
     "override_active": false,
     "declared_tiers": {
       "business_analyst": { "model": "gpt-5.6-sol", "effort": "high" },
@@ -292,20 +312,23 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
 `local_agent_shadowing` is `[]` when no collision exists. `run_marker.stale` is `null` when `present` is `false`; otherwise `true` when `age_seconds >= 21600` (6h, matching `enforce-agent-model.sh`'s `MARKER_MAX_AGE_SECONDS`), else `false`.
 
 `would_abort_pipeline` is `true` iff any dependency with `policy=block` is missing.
-`model_routing.override_active` is `true` iff `agents.enabled` is `false` or the
-PreToolUse enforcement hook is absent from `$CODEX_HOME/hooks.json`.
+`model_routing.override_active` is `true` only when subagents are disabled or a
+selected named role resolves to a different registration. A native bundled-role
+dispatch remains valid without compatibility hooks.
 
 ## Hard rules
 
 - **Effectively read-only.** Do NOT install plugins, run pipelines, or modify any existing file. The single exception is seeding `docs/token-baseline.md` from the shipped template when that file does not exist (step 4) — a create-if-absent scaffold, never an overwrite. Step 6 (shadowing check, run-marker staleness) never deletes the marker itself — it only reports and suggests the `rm` command; the operator runs it. Step 7 never creates a branch, never fetches, and never writes the git-flow cache.
 - **Do not enforce policy.** A missing `block` dep here is just reported, not actioned.
 - **Reuse, don't reimplement.** The dependency-status algorithm is described in `pipeline-orchestrator/SKILL.md` Step 0a-2 / 0a-3. If those steps change, this command's behavior must follow — this command is documentation that delegates to those steps, not a parallel implementation.
-- **Exit code semantics with `--json`:** exit 0 normally; exit 1 only if the runtime-dependencies.json file itself is malformed JSON (parse error). Missing-but-blocking deps still exit 0 — report them in the JSON and let the caller decide.
+- **Exit code semantics with `--json`:** exit 0 normally; exit 1 only if the
+  runtime-dependencies file itself is malformed JSON. Missing blocking dependencies
+  still exit 0 because doctor diagnoses rather than enforces.
 
 ## When to use
 
-- After installing or updating a stack plugin — verify external dep wiring still resolves.
+- After installing or updating the marketplace plugin — verify provider and external capability wiring.
 - Before kicking off a long pipeline run — confirm `$sdlc-start` won't abort at Step 0a.
 - In CI / automation — `$sdlc-doctor --json` gives a machine-checkable health report.
-- When a cost regression is suspected — compare current `token_baseline` against historical values.
+- When a token regression is suspected — compare current `token_baseline` against historical values.
 - After a project changes its branching model (adds or drops `develop`) — confirm the cached detection has not gone stale, and see which base branch PRs would target.

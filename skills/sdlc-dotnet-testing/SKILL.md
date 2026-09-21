@@ -10,9 +10,10 @@ description: |
   - Measure coverage with coverlet and enforce a minimum threshold.
 
   Do NOT use this skill for:
-  - ASP.NET Core-specific integration tests (WebApplicationFactory, HttpClient — those are in aspnet-core-plugin:aspnet-conventions).
-  - EF Core in-memory or SQL Server LocalDB test patterns (aspnet-core-plugin:efcore-patterns).
-  - C# language idioms — see csharp-foundation:csharp-conventions.
+  - ASP.NET Core-specific integration tests (WebApplicationFactory, HttpClient — those are in sdlc-aspnet-conventions).
+  - EF Core in-memory or SQL Server LocalDB test patterns (sdlc-efcore-patterns).
+  - C# language idioms — see sdlc-csharp-conventions.
+paths: ["**/*Tests/**", "**/*Test*.cs"]
 ---
 
 # .NET Testing Patterns (stack-agnostic)
@@ -308,4 +309,4 @@ public class UserRepositoryTests : IClassFixture<DatabaseFixture>
 }
 ```
 
-For ASP.NET Core HTTP integration tests using `WebApplicationFactory<TProgram>`, see `aspnet-core-plugin:aspnet-conventions`.
+For ASP.NET Core HTTP integration tests using `WebApplicationFactory<TProgram>`, see `sdlc-aspnet-conventions`.

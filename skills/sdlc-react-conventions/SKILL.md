@@ -15,11 +15,12 @@ description: |
   - Routing primitives (see react-routing).
   - Form patterns (see react-forms).
   - Testing (see react-testing).
+paths: ["src/**/*.tsx", "src/**/*.jsx", "src/**/*.ts", "src/**/*.js"]
 ---
 
 # React Conventions
 
-This skill consolidates idioms that hold across React SPA projects. Apply alongside `js-foundation:typescript-patterns` (general TS strictness).
+This skill consolidates idioms that hold across React SPA projects. Apply alongside `sdlc-typescript-patterns` (general TS strictness).
 
 ## Project layout
 

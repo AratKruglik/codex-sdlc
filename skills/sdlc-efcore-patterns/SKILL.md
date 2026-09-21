@@ -1,7 +1,7 @@
 ---
 name: sdlc-efcore-patterns
 description: |
-  Entity Framework Core patterns for ASP.NET Core projects: DbContext design, code-first entity configuration (Fluent API via IEntityTypeConfiguration<T>), relations (HasOne/HasMany, cascade/restrict/set-null), indexes and unique constraints, projection to DTOs (Select + AsNoTracking), avoiding N+1 (Include, AsSplitQuery), transactions, parameterized raw SQL (FromSql with FormattableString), and connection string from IConfiguration. Works alongside aspnet-core-plugin:aspnet-conventions.
+  Entity Framework Core patterns for ASP.NET Core projects: DbContext design, code-first entity configuration (Fluent API via IEntityTypeConfiguration<T>), relations (HasOne/HasMany, cascade/restrict/set-null), indexes and unique constraints, projection to DTOs (Select + AsNoTracking), avoiding N+1 (Include, AsSplitQuery), transactions, parameterized raw SQL (FromSql with FormattableString), and connection string from IConfiguration. Works alongside sdlc-aspnet-conventions.
 
   Use this skill to:
   - Design a clean DbContext with ApplyConfigurationsFromAssembly for scalable entity registration.
@@ -12,8 +12,9 @@ description: |
 
   Do NOT use this skill for:
   - Migration generation commands (that is efcore-specialist's job in the database extra phase).
-  - ASP.NET Core middleware, DI, or validation — see aspnet-core-plugin:aspnet-conventions.
-  - C# language idioms — see csharp-foundation:csharp-conventions.
+  - ASP.NET Core middleware, DI, or validation — see sdlc-aspnet-conventions.
+  - C# language idioms — see sdlc-csharp-conventions.
+paths: ["**/*.cs", "**/Migrations/**"]
 ---
 
 # EF Core Patterns

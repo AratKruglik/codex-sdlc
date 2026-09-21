@@ -1,7 +1,7 @@
 ---
 name: sdlc-spring-conventions
 description: |
-  Spring Boot coding conventions: REST controller design, service layer, dependency injection, configuration, DTO patterns, exception handling, and Bean Validation. Apply on any Spring Boot project. Works alongside spring-boot-plugin:spring-data-jpa for persistence and java-foundation:java-conventions for domain objects.
+  Spring Boot coding conventions: REST controller design, service layer, dependency injection, configuration, DTO patterns, exception handling, and Bean Validation. Apply on any Spring Boot project. Works alongside sdlc-spring-data-jpa for persistence and sdlc-java-conventions for domain objects.
 
   Use this skill to:
   - Structure REST endpoints with @RestController, proper HTTP semantics, and DTO mapping.
@@ -10,9 +10,10 @@ description: |
   - Handle errors consistently with @RestControllerAdvice and ProblemDetail (RFC 9457).
 
   Do NOT use this skill for:
-  - JPA entity and repository patterns — see spring-boot-plugin:spring-data-jpa.
+  - JPA entity and repository patterns — see sdlc-spring-data-jpa.
   - Spring Security configuration — see the security phase injection in stack.md.
-  - Build tool configuration — see java-foundation:build-tooling.
+  - Build tool configuration — see sdlc-build-tooling.
+paths: ["src/main/java/**", "src/main/resources/**"]
 ---
 
 # Spring Boot Conventions

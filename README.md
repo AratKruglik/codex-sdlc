@@ -12,28 +12,44 @@ $sdlc-start "add subscription billing with Stripe"
        │                 └─ branch gate: create/continue/rename/abort
        │
        ▼
-  BA ──▶ Dev (plan ▸ approve ▸ implement) ──▶ [database] ──▶ QA ──▶ Security ──▶ PR
-  sol      sol       human       terra           terra       terra     sol      luna
+  BA ──▶ Dev (plan ▸ approve ▸ implement) ──▶ [database] ──▶ [QA ∥ Security] ──▶ PR
+  sol      sol       human       terra           terra          terra/sol         luna
 ```
 
 Which phases run is decided per task, not fixed: a `docs` change runs one phase, a `hotfix`
 skips business analysis, a full-stack feature fans development and QA out across aspects.
 
-Ported from [AratKruglik/claude-sdlc](https://github.com/AratKruglik/claude-sdlc) v1.4.1
-(a Claude Code plugin marketplace). See `docs/port-notes/` for what changed and why.
+Ported from [AratKruglik/claude-sdlc](https://github.com/AratKruglik/claude-sdlc),
+release `2.0.0` at commit `4c09bc9658e2672683691ac476368c4a1c696b27`. The
+[Codex harness research](docs/port-notes/v2/RESEARCH.md) and
+[v2 decisions](docs/port-notes/v2/DECISIONS.md) explain which upstream contracts are
+preserved and where the two hosts require different mechanisms.
 
 ## Install
 
+Install it as a native Codex plugin from the repository marketplace:
+
 ```bash
 git clone <this repo> ~/codex-sdlc
-cd ~/codex-sdlc
-bash scripts/install.sh          # links roles, skills and hooks into $CODEX_HOME
-codex                            # then, in the session:
-$sdlc-start add a health-check endpoint
+codex plugin marketplace add ~/codex-sdlc
+codex plugin add codex-sdlc@codex-sdlc-marketplace
 ```
 
-`install.sh` is idempotent. It writes a managed block into `$CODEX_HOME/config.toml`
-between `# >>> codex-sdlc managed block >>>` markers and never touches anything outside it.
+Review and trust the bundled hooks when Codex asks. The plugin is self-contained: its
+skills, hooks, stack profiles, provider registry and generated role instructions are all
+resolved from the installed snapshot.
+
+For standalone skill discovery and named custom-agent registration, use the compatibility
+installer:
+
+```bash
+cd ~/codex-sdlc
+bash scripts/install.sh
+```
+
+`install.sh` is idempotent. It links the generated roles and skills and writes one managed
+block in `$CODEX_HOME/config.toml`; native plugin installs use bundled-role dispatch and do
+not depend on that global registration.
 
 ## Commands
 
@@ -72,8 +88,15 @@ and database, `inertia-vue` for frontend, and one QA pass per aspect.
 | `symfony` | 100 | [backend, database] | symfony-plugin |
 | `vanilla` | 0 | — | sdlc |
 
-Adding a stack is a file, not a plugin: drop a profile in `stacks/<name>.md` with
-`stack`, `priority`, `aspects` and `detect` frontmatter. See ADR-07 for why.
+Detection is independent of the visible skill catalog. `scripts/detect-stack.py` reads all
+profiles, selects the highest-priority provider for each aspect, rejects equal-priority
+ambiguity, and resolves foundations and provider dependencies through
+`references/providers.json`. Its content-addressed cache is invalidated when a profile or
+the registry changes.
+
+To add a provider, add its stack profile and its registry entry together. The profile owns
+detection and aspect priority; the registry owns dependencies, roles, skills, protected
+configuration and post-implementation checks.
 
 ## What the pipeline decides before it spawns anything
 
@@ -93,10 +116,10 @@ The task description is classified into a `task_type` against
 
 | `task_type` | Recipe | Phases | Output-token cap |
 |---|---|---|---:|
-| feature, release, chore | `default` | business_analysis → development → qa → security → documentation | — |
-| fix, bugfix | `bugfix` | development → qa → security → documentation | — |
-| hotfix | `hotfix` | development → qa → security → documentation | 70000 |
-| refactor | `refactor` | development → qa → security → documentation | — |
+| feature, release, chore | `default` | business_analysis → development → (qa ∥ security) → documentation | — |
+| fix, bugfix | `bugfix` | development → (qa ∥ security) → documentation | — |
+| hotfix | `hotfix` | development → (qa ∥ security) → documentation | 70000 |
+| refactor | `refactor` | development → (qa ∥ security) → documentation | — |
 | docs | `docs-only` | documentation | 12000 |
 
 Recipes live in `workflows/*.yaml` and are validated against
@@ -174,9 +197,10 @@ docs/plans/{task_slug}/
 ├── 02-development-plan*.md       the plan you approved (per aspect)
 ├── 02-development*.md            implementation report (per aspect)
 ├── 03-qa*.md                     tests added, pass/fail, coverage
-├── 04-security.md                OWASP findings, fixes applied
+├── 04-security.md                report-only OWASP findings and fix verification
 ├── 05-pr.md                      PR description
-├── _subagent-events.jsonl        what the runtime actually ran (SubagentStop hook)
+├── _usage.jsonl                  observed subagent lifecycle and recognized usage events
+├── _state.json                   resumable dispatch and approval state
 └── _telemetry.json               per-phase model, tokens, timings, decisions
 ```
 
@@ -184,10 +208,11 @@ Phase agents hand each other **files**, not context: every phase writes its full
 to disk and returns a ≤2-3K-token summary. The orchestrator's context does not grow with the
 size of the work.
 
-`_telemetry.json` records `input_tokens`, `cached_input_tokens`, `output_tokens` and
-`usage_source` per phase, plus the resolved stack, workflow, git-flow decision and every
-skip rule that fired. Under `codex exec --json` the token counts are exact; interactively
-they fall back to estimation and say so.
+`_telemetry.json` records the resolved stack, workflow, git-flow decision and every skip
+rule that fired. `_usage.jsonl` records measured token counts only when a recognized
+`turn.completed.usage` event is present. A compact-summary estimate is stored in a separate
+field; missing runtime usage remains `unavailable` and is never presented as measured phase
+usage.
 
 **No currency figures anywhere.** OpenAI publishes no per-token price for the Codex model
 family — usage is billed as ChatGPT Credits — so budgets, caps and baselines are all in
@@ -234,39 +259,44 @@ only the Artisan-aware tools are lost.
 | security_analyst | `gpt-5.6-sol` | xhigh | Silent-failure risk — a missed vulnerability looks identical to none |
 | document_writer | `gpt-5.6-luna` | low | Structured output from finished artifacts |
 
-The role file is the authority; `hooks/enforce-agent-model.sh` pins it at spawn time and
-Step 5-reconcile compares declared tiers against what the runtime actually ran.
+The role definition is authoritative. Named roles get their model and effort from their
+Codex TOML. Bundled-role mode supplies the same generated instructions and explicit tier to
+a `default` subagent when plugin installation has not registered named agents. The model
+hook corrects an explicit mismatch when the lifecycle payload exposes one, and otherwise
+fails open; reconciliation distinguishes a declared tier from a runtime-observed model.
 
 ## How it differs from the Claude Code version
 
 | | claude-sdlc | codex-sdlc |
 |---|---|---|
-| Distribution | 24-plugin marketplace | one flat repository (ADR-02) |
+| Distribution | 24 installable providers | one native all-stack plugin with 24 logical providers |
 | Entry points | `/sdlc:start` slash commands | `$sdlc-start` skills (ADR-08) |
-| Stack discovery | glob over the plugin cache | `stacks/` registry (ADR-07) |
+| Stack discovery | provider metadata and cache scan | deterministic `stacks/` + provider registry resolver |
 | Accounting | USD from a price table | output tokens (ADR-11) |
 | Batch isolation | `isolation: "worktree"` tool param | `scripts/batch-run.sh` (ADR-13) |
 | Batch branch names | tool-chosen, ignored convention | follow the project convention |
 | Phase output validation | prose check | JSON Schema under `codex exec` (ADR-12) |
+| Custom roles | plugin agents load directly | native bundled-role fallback; optional named-role installer |
 
-Everything else — recipe selection, task typing, git-flow detection, skip rules, the
-two-pass approval gate, the file-based handoff — behaves as it does upstream. The
-`references/`, `workflows/` and `schemas/` trees are byte-identical to their originals apart
-from paths and the token-vs-currency change.
+Recipe selection, task typing, git-flow detection, skip rules, the two-pass approval gate,
+provider dependencies, parallel phase groups, resume state, security fix handoff and
+file-based phase artifacts follow the upstream 2.0 contracts. Host-specific dispatch,
+hooks, telemetry and packaging use documented Codex mechanisms.
 
-Full reasoning: `docs/port-notes/01-DECISIONS.md`.
+Current reasoning: `docs/port-notes/v2/DECISIONS.md`. The older
+`docs/port-notes/01-DECISIONS.md` records the initial v0.1 port and is retained as history.
 
 ## Repository layout
 
 ```
 agents/              48 subagent roles (generated — do not hand-edit)
-skills/              orchestrator, entry points, 64 convention skills
+skills/              orchestrator, entry points, 61 convention skills (69 total)
 stacks/              19 stack profiles — the discovery root
-hooks/               model enforcement, formatter dispatch, telemetry
+hooks/               stack cache, guards, model enforcement, formatter, telemetry
 workflows/           5 pipeline recipes + RESOLVER.md
 schemas/             stack + workflow + phase-output contracts
-security-patterns/   21 per-stack rule sets
-references/          GIT-FLOW.md, task-type-patterns.json
+security-patterns/   core and per-provider security fragments
+references/          provider registry, git-flow and task-type contracts
 scripts/             converters, install, verify, batch runner
 ```
 
@@ -274,8 +304,11 @@ scripts/             converters, install, verify, batch runner
 
 ```bash
 bash scripts/verify-port.sh              # 8 structural checks, must stay green
-bash hooks/test-enforce-agent-model.sh   # 8 hook behaviour tests
-bash scripts/test-detect-git-flow.sh     # 48 git-flow detection tests
+bash hooks/test-enforce-agent-model.sh   # 6 hook behaviour tests
+python3 hooks/test-safety-hooks.py       # guard fail-open and telemetry tests
+python3 scripts/test-detect-stack.py     # stack priority and dependency-composition tests
+python3 scripts/test-runtime-dependencies.py  # Codex plugin/skill preflight tests
+bash scripts/test-detect-git-flow.sh     # 53 git-flow detection tests
 bash scripts/test-laravel-boost-launcher.sh  # 8 MCP runtime detection tests
 bash scripts/test-task-typing.sh         # 13 task-type classification tests
 bash scripts/test-schema-validation.sh    # workflow/stack schema validation tests

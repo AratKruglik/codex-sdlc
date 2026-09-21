@@ -37,18 +37,28 @@ run_one() {
     local task="$1" slug="$2"
     local wt="$WORKTREE_ROOT/$slug"
     local branch="$BRANCH_PREFIX/$slug"
+    local status=0 prompt
 
     if ! git -C "$REPO" worktree add -b "$branch" "$wt" "$BASE" >/dev/null 2>&1; then
         printf 'SKIP %s: worktree or branch already exists\n' "$slug"
         return 0
     fi
+    prompt="Use the sdlc-start skill for this task: ${task}
+
+BATCH MODE OVERRIDE: this process is unattended and already runs in a dedicated
+worktree and branch. Run git-flow detection for PR targeting, but continue on the
+current branch. Self-review the development plan against the BA artifact and
+record dev_plan_self_approved=true before implementation; do not wait for an
+interactive approval message. Run the complete resolved workflow and leave all
+artifacts and telemetry in this worktree."
     (
         cd "$wt"
         SDLC_NONINTERACTIVE=true codex exec --json --sandbox workspace-write \
-            "Use the sdlc-start skill for this task: $task" \
+            "$prompt" \
             > "$WORKTREE_ROOT/$slug.jsonl" 2>"$WORKTREE_ROOT/$slug.err"
-    )
-    printf 'DONE %s (exit %d)\n' "$slug" "$?"
+    ) || status=$?
+    printf 'DONE %s (exit %d) worktree=%s branch=%s\n' "$slug" "$status" "$wt" "$branch"
+    return 0
 }
 
 while IFS= read -r task || [ -n "$task" ]; do

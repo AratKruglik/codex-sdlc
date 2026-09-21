@@ -11,9 +11,10 @@ description: |
   - Register global error handlers for consistent error responses.
 
   Do NOT use this skill for:
-  - SQLAlchemy ORM model patterns and Flask-Migrate — see flask-plugin:sqlalchemy-patterns.
-  - Python language idioms — see python-foundation:python-conventions.
-  - Testing patterns — see python-foundation:pytest-testing.
+  - SQLAlchemy ORM model patterns and Flask-Migrate — see sdlc-flask-sqlalchemy-patterns.
+  - Python language idioms — see sdlc-python-conventions.
+  - Testing patterns — see sdlc-pytest-testing.
+paths: ["**/*.py", "**/templates/**"]
 ---
 
 # Flask Conventions

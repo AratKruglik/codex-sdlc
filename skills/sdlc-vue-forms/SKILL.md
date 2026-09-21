@@ -15,6 +15,7 @@ description: |
   - State management (see vue-state-management).
   - Routing (see vue-routing).
   - Testing forms (see vue-testing).
+paths: ["src/**/*.vue"]
 ---
 
 # Vue 3 Form Patterns

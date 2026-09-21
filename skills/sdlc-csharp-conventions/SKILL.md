@@ -12,13 +12,14 @@ description: |
 
   Do NOT use this skill for:
   - Framework-specific idioms (ASP.NET Core controllers, minimal APIs, EF Core — those live in aspnet-core-plugin skills).
-  - Build tooling (dotnet CLI, NuGet, csproj) — see csharp-foundation:dotnet-tooling.
-  - Testing patterns — see csharp-foundation:dotnet-testing.
+  - Build tooling (dotnet CLI, NuGet, csproj) — see sdlc-dotnet-tooling.
+  - Testing patterns — see sdlc-dotnet-testing.
+paths: ["**/*.cs"]
 ---
 
 # C# Conventions (stack-agnostic, C# 10+ / .NET 6+)
 
-This skill encodes idioms that reduce bugs and improve readability in any C# codebase. Apply alongside the active framework plugin's conventions skill (e.g., `aspnet-core-plugin:aspnet-conventions`).
+This skill encodes idioms that reduce bugs and improve readability in any C# codebase. Apply alongside the active framework plugin's conventions skill (e.g., `sdlc-aspnet-conventions`).
 
 ## Detection
 

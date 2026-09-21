@@ -7,14 +7,15 @@ description: |
   Apply when: writing or reviewing Symfony controllers, services, forms, validators, voters, and serialization.
 
   Do NOT use this skill for:
-  - PHP language idioms (strict_types, enums, readonly) — see php-foundation:php-conventions.
-  - Doctrine queries / entities — see symfony-plugin:doctrine-patterns.
-  - Testing — injected by the QA phase (WebTestCase/KernelTestCase) + php-foundation:php-testing.
+  - PHP language idioms (strict_types, enums, readonly) — see sdlc-php-conventions.
+  - Doctrine queries / entities — see sdlc-doctrine-patterns.
+  - Testing — injected by the QA phase (WebTestCase/KernelTestCase) + sdlc-php-testing.
+paths: ["src/**", "config/**", "templates/**"]
 ---
 
 # Symfony Conventions (6.4 / 7.x)
 
-This skill encodes the conventions used across modern Symfony projects. Apply alongside `php-foundation:php-conventions` (language idioms) when implementing features.
+This skill encodes the conventions used across modern Symfony projects. Apply alongside `sdlc-php-conventions` (language idioms) when implementing features.
 
 ## 1. Attribute routing
 

@@ -98,4 +98,9 @@ OPEN QUESTIONS (most blocking, max 3):
 COMPLEXITY: {small | medium | large}
 ```
 
+
+## Bounded execution
+
+The upstream turn budget is 80. Codex does not enforce this field. Keep work bounded; if you cannot complete, write the evidence and return STATUS: incomplete-blocked. Never represent a truncated or unfinished pass as completed.
+
 """

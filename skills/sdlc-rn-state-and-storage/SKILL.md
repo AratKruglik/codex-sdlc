@@ -15,6 +15,7 @@ description: |
   - Platform-specific code (see rn-platform-specific).
   - Navigation (see rn-navigation).
   - Testing state/storage (see rn-testing).
+paths: ["**/*.tsx", "**/*.ts"]
 ---
 
 # State Management and Storage in RN
@@ -32,7 +33,7 @@ State management is largely identical to web React. Storage is the genuinely RN-
 | Complex domain state | Redux Toolkit (or Zustand for simpler cases) |
 | Form state | react-hook-form |
 
-Same decision tree as web — see `react-plugin:react-state-management` skill for deep dive on each tool. RN-specific notes below.
+Same decision tree as web — see `sdlc-react-state-management` skill for deep dive on each tool. RN-specific notes below.
 
 ### Context in RN
 

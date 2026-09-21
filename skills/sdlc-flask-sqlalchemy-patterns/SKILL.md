@@ -1,7 +1,7 @@
 ---
 name: sdlc-flask-sqlalchemy-patterns
 description: |
-  Flask-specific delta on top of python-foundation:sqlalchemy-patterns: Flask-SQLAlchemy extension setup, db.Model declarative models (3.x Mapped style and 2.x legacy db.Column), synchronous db.session lifecycle bound to the app context, Flask-Migrate integration. Used by flask-architect (model definitions) and flask-migrate-specialist (column finalization and migration). Activated automatically by flask-plugin/stack.md.
+  Flask-specific delta on top of sdlc-sqlalchemy-patterns: Flask-SQLAlchemy extension setup, db.Model declarative models (3.x Mapped style and 2.x legacy db.Column), synchronous db.session lifecycle bound to the app context, Flask-Migrate integration. Used by flask-architect (model definitions) and flask-migrate-specialist (column finalization and migration). Activated automatically by flask-plugin/stack.md.
 
   Use this skill to:
   - Set up the SQLAlchemy and Migrate extensions with the app-factory pattern.
@@ -10,14 +10,15 @@ description: |
   - Integrate Flask-Migrate for Alembic-based migrations managed via flask db commands.
 
   Do NOT use this skill for:
-  - Framework-agnostic model, column, relationship, and querying rules — see python-foundation:sqlalchemy-patterns (load it first).
-  - Flask routing and template/API patterns — see flask-plugin:flask-conventions.
+  - Framework-agnostic model, column, relationship, and querying rules — see sdlc-sqlalchemy-patterns (load it first).
+  - Flask routing and template/API patterns — see sdlc-flask-conventions.
   - Migration execution (flask db migrate, flask db upgrade) — that's flask-migrate-specialist's job.
+paths: ["**/*.py"]
 ---
 
 # SQLAlchemy Patterns for Flask (sync delta)
 
-**Load `python-foundation:sqlalchemy-patterns` via the Skill tool FIRST.** It contains the shared SQLAlchemy 2.0 core: detection, `Mapped`/`mapped_column` model definition, column type guidance, `select()` querying, relationship structure, lazy-strategy overview, and migration metadata rules. This skill covers only the Flask-SQLAlchemy delta.
+**Load `sdlc-sqlalchemy-patterns` via the Skill tool FIRST.** It contains the shared SQLAlchemy 2.0 core: detection, `Mapped`/`mapped_column` model definition, column type guidance, `select()` querying, relationship structure, lazy-strategy overview, and migration metadata rules. This skill covers only the Flask-SQLAlchemy delta.
 
 ---
 

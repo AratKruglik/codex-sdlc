@@ -1,7 +1,7 @@
 ---
 name: sdlc-spring-data-jpa
 description: |
-  Spring Data JPA entity design, repository patterns, query methods, JPQL, Flyway/Liquibase migrations, and N+1 avoidance. Apply on Spring Boot projects with spring-boot-starter-data-jpa. Pairs with spring-boot-plugin:spring-conventions and java-foundation:java-conventions.
+  Spring Data JPA entity design, repository patterns, query methods, JPQL, Flyway/Liquibase migrations, and N+1 avoidance. Apply on Spring Boot projects with spring-boot-starter-data-jpa. Pairs with sdlc-spring-conventions and sdlc-java-conventions.
 
   Use this skill to:
   - Design JPA entities with proper annotations, ID strategy, and lazy loading.
@@ -11,9 +11,10 @@ description: |
   - Project query results with Spring Data Projections and DTOs.
 
   Do NOT use this skill for:
-  - Service or controller patterns — see spring-boot-plugin:spring-conventions.
-  - Build tool setup — see java-foundation:build-tooling.
-  - Test slices (@DataJpaTest) — see java-foundation:jvm-testing.
+  - Service or controller patterns — see sdlc-spring-conventions.
+  - Build tool setup — see sdlc-build-tooling.
+  - Test slices (@DataJpaTest) — see sdlc-jvm-testing.
+paths: ["src/main/java/**", "src/main/resources/db/**"]
 ---
 
 # Spring Data JPA Patterns

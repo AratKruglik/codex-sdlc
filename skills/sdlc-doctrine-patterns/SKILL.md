@@ -6,8 +6,9 @@ description: |
   Activated automatically by symfony-plugin/stack.md as a convention skill for the development and database phases.
 
   Do NOT use this skill for:
-  - PHP language idioms — see php-foundation:php-conventions.
-  - Controllers/services/forms — see symfony-plugin:symfony-conventions.
+  - PHP language idioms — see sdlc-php-conventions.
+  - Controllers/services/forms — see sdlc-symfony-conventions.
+paths: ["src/Entity/**", "src/Repository/**", "migrations/**"]
 ---
 
 # Doctrine Patterns (Symfony)

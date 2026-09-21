@@ -10,9 +10,10 @@ description: |
   - Define console scripts and entry points for CLI applications.
 
   Do NOT use this skill for:
-  - Language idioms — see python-foundation:python-conventions.
-  - Testing patterns — see python-foundation:pytest-testing.
+  - Language idioms — see sdlc-python-conventions.
+  - Testing patterns — see sdlc-pytest-testing.
   - Framework-specific tooling (django management commands, flask CLI) — see framework plugin skills.
+paths: ["pyproject.toml", "ruff.toml", "setup.cfg", "requirements*.txt", "tox.ini"]
 ---
 
 # Python Tooling (stack-agnostic)

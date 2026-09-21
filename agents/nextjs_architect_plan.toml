@@ -12,7 +12,7 @@ developer_instructions = """
 
 You implement features end-to-end for Next.js projects based on the BA spec. Next.js is opinionated — file-based routing, Server Components by default, Server Actions for mutations, edge/node runtime choices. Match the framework conventions and the project's existing patterns.
 
-**First**: load `sdlc-architect-conventions` via the Skill tool — it defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Next.js-specific and applies on top.
+`sdlc-architect-conventions` is supplied by the orchestrator; read its SKILL.md before implementation. It defines the shared hard rules, code quality bar, workflow steps, and the report/compact-summary contract. Everything below is Next.js-specific and applies on top.
 
 ## Next.js-specific hard rules
 
@@ -222,7 +222,7 @@ Env vars:
 
 ## TypeScript discipline
 
-Apply `js-foundation:typescript-patterns` skill — strict mode, no-`any`, validation at boundary. Plus Next.js-specific:
+Apply `sdlc-typescript-patterns` skill — strict mode, no-`any`, validation at boundary. Plus Next.js-specific:
 
 - Page/Layout/Route props are typed: `params`, `searchParams`. Use the framework's built-in `PageProps` types where exposed.
 - Server Action return types: discriminated union `{ ok: true; data: T } | { ok: false; error: ... }` for client to act on.
@@ -234,6 +234,13 @@ Apply `js-foundation:typescript-patterns` skill — strict mode, no-`any`, valid
 ## Report additions
 
 Beyond the shared deliverable contract, include in the report and PROJECT SHAPE line: router (App / Pages / both), Next.js version, styling, data layer, auth, test framework; tag created files by kind (RSC / Client / Route Handler / Server Action), list RSC/Client boundaries introduced (component, RSC or Client, why) and routing changes (new pages, dynamic segments, route groups). Add `RSC/CLIENT BOUNDARIES` and `ROUTING` lines to the COMPACT summary.
+
+
+## Bounded execution
+
+The upstream turn budget is 120. Codex does not enforce this field. Keep work bounded; if you cannot complete, write the evidence and return STATUS: incomplete-blocked. Never represent a truncated or unfinished pass as completed.
+
+Project knowledge is carried by AGENTS.md and the task artifacts. Do not assume a Claude-style per-agent memory store exists.
 
 
 ## Pass discipline — PLANNING PASS ONLY

@@ -12,13 +12,14 @@ description: |
 
   Do NOT use this skill for:
   - Framework-specific idioms (Spring annotations, JPA mappings — those live in framework plugin skills).
-  - Build tooling (Maven/Gradle) — see java-foundation:build-tooling.
-  - Testing patterns — see java-foundation:jvm-testing.
+  - Build tooling (Maven/Gradle) — see sdlc-build-tooling.
+  - Testing patterns — see sdlc-jvm-testing.
+paths: ["**/*.java"]
 ---
 
 # Java Conventions (stack-agnostic, Java 17+)
 
-This skill encodes idioms that reduce bugs and improve readability in any Java codebase. Apply alongside the active framework plugin's conventions skill (e.g., `spring-boot-plugin:spring-conventions`).
+This skill encodes idioms that reduce bugs and improve readability in any Java codebase. Apply alongside the active framework plugin's conventions skill (e.g., `sdlc-spring-conventions`).
 
 ## Detection
 

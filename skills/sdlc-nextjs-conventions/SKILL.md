@@ -15,11 +15,12 @@ description: |
   - Data fetching patterns (see nextjs-data-fetching).
   - Complex routing (parallel/intercepting routes — see nextjs-routing).
   - Testing (see nextjs-testing).
+paths: ["app/**", "pages/**", "src/**", "next.config.*"]
 ---
 
 # Next.js Conventions
 
-This skill consolidates structural and configuration idioms for Next.js App Router projects. Apply alongside `server-component-patterns` (the RSC/Client model) and `js-foundation:typescript-patterns` (TS strictness).
+This skill consolidates structural and configuration idioms for Next.js App Router projects. Apply alongside `server-component-patterns` (the RSC/Client model) and `sdlc-typescript-patterns` (TS strictness).
 
 ## Project layout
 

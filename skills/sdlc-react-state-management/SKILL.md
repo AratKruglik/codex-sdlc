@@ -15,6 +15,7 @@ description: |
   - Form state specifically (see react-forms).
   - Routing state (see react-routing).
   - Testing stores/queries (see react-testing).
+paths: ["src/**/*.tsx", "src/**/*.ts"]
 ---
 
 # React State Management Patterns

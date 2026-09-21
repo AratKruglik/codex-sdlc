@@ -11,9 +11,10 @@ description: |
   - Configure the app from environment variables via pydantic-settings.
 
   Do NOT use this skill for:
-  - SQLAlchemy ORM model configuration and Alembic migrations — see fastapi-plugin:sqlalchemy-patterns.
-  - Python language idioms — see python-foundation:python-conventions.
-  - Testing patterns — see python-foundation:pytest-testing.
+  - SQLAlchemy ORM model configuration and Alembic migrations — see sdlc-fastapi-sqlalchemy-patterns.
+  - Python language idioms — see sdlc-python-conventions.
+  - Testing patterns — see sdlc-pytest-testing.
+paths: ["**/*.py"]
 ---
 
 # FastAPI Conventions

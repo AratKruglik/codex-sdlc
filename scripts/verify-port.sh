@@ -8,6 +8,7 @@
 #   3. every skills/*/SKILL.md has name + description frontmatter
 #  3b. first-party command skills have no truncated code spans or duplicate step numbers
 #   4. every workflows/*.yaml validates against schemas/workflow.schema.json
+#  4b. stack resolver and native marketplace contracts
 #   5. hooks are executable and contain no Claude-Code-only tokens
 #   6. no Claude-Code identifiers survive anywhere in the tree
 #   7. every skills/ directory is reachable from $SKILLS_ROOT (discovery root)
@@ -216,6 +217,38 @@ else
     fi
 fi
 
+# ── 4b. runtime + marketplace contracts ────────────────────────────────────
+section "4b. stack resolver and native marketplace"
+runtime_bad=0
+if ! python3 scripts/test-detect-stack.py >/dev/null 2>&1; then
+    fail "stack detector contract tests failed"
+    runtime_bad=$((runtime_bad + 1))
+fi
+if ! python3 scripts/test-runtime-dependencies.py >/dev/null 2>&1; then
+    fail "runtime dependency resolver contract tests failed"
+    runtime_bad=$((runtime_bad + 1))
+fi
+if ! python3 - <<'PY'
+import json
+from pathlib import Path
+
+root = Path('.')
+portable = json.loads((root / 'plugin.json').read_text())
+compat = json.loads((root / '.codex-plugin/plugin.json').read_text())
+market = json.loads((root / '.agents/plugins/marketplace.json').read_text())
+assert portable['name'] == compat['name'] == 'codex-sdlc'
+assert portable['version'] == compat['version'] == '2.0.0'
+assert portable['extensions']['com.openai']['hooks'] == './hooks/hooks.json'
+assert compat['hooks'] == './hooks/hooks.json'
+assert market['plugins'][0]['source'] == {'source': 'local', 'path': './'}
+json.loads((root / 'hooks/hooks.json').read_text())
+PY
+then
+    fail "native plugin or marketplace manifest contract failed"
+    runtime_bad=$((runtime_bad + 1))
+fi
+[ "$runtime_bad" = "0" ] && pass "stack/dependency resolver tests and Codex 2.0.0 marketplace manifests valid"
+
 # ── 5. hooks ────────────────────────────────────────────────────────────────
 section "5. hooks"
 hook_bad=0
@@ -231,7 +264,20 @@ for h in hooks/*.sh; do
         hook_bad=$((hook_bad + 1))
     fi
 done
+for h in hooks/*.py; do
+    [ -e "$h" ] || continue
+    [ -x "$h" ] || { fail "$h is not executable"; hook_bad=$((hook_bad + 1)); }
+    python3 - "$h" <<'PY' 2>/dev/null || {
+import pathlib, sys
+compile(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'), sys.argv[1], 'exec')
+PY
+        fail "$h does not compile"; hook_bad=$((hook_bad + 1));
+    }
+done
 [ "$hook_bad" = "0" ] && pass "hook scripts clean"
+if ! python3 hooks/test-safety-hooks.py >/dev/null 2>&1; then
+    fail "guard/telemetry hook behavior tests failed"
+fi
 
 # ── 6. leftover Claude Code identifiers ─────────────────────────────────────
 section "6. leftover Claude Code identifiers"
@@ -242,6 +288,8 @@ if hits=$(grep -REn "$LEFTOVER_PATTERN" \
           | grep -v '^\./scripts/verify-port\.sh:' \
           | grep -v '^\./docs/port-notes/' \
           | grep -v '^\./docs/superpowers/plans/' \
+          | grep -v '^\./references/providers\.json:.*claude-plugins-official' \
+          | grep -v '^\./runtime-dependencies\.json:.*claude-plugins-official' \
           | grep -v '^\./PORTING' \
           | grep -v 'port-ok' ); then
     printf '%s\n' "$hits" | sed 's/^/       /' | head -30
@@ -293,6 +341,12 @@ if [ ! -f "$hooks_file" ]; then
 elif ! command -v python3 >/dev/null 2>&1; then
     printf '  \033[33mskip\033[0m python3 unavailable\n'
 else
+    expected=$(python3 - <<'PY'
+import json
+d = json.load(open('hooks/hooks.json'))
+print(sum(len(groups) for groups in d.get('hooks', {}).values()))
+PY
+)
     counts=$(python3 - "$hooks_file" <<'PY'
 import json, sys
 try:
@@ -305,13 +359,13 @@ print(ours, theirs)
 PY
 )
     ours=$(echo "$counts" | awk '{print $1}'); theirs=$(echo "$counts" | awk '{print $2}')
-    if [ "$ours" = "3" ]; then
-        pass "3 codex-sdlc hook groups registered ($theirs third-party preserved)"
+    if [ "$ours" = "$expected" ]; then
+        pass "$expected codex-sdlc hook groups registered ($theirs third-party preserved)"
     elif [ "$ours" = "0" ]; then
         fail "no codex-sdlc hooks in $hooks_file ($theirs third-party group(s) present)"
         fail "model pinning and phase telemetry are INACTIVE — run scripts/install.sh"
     else
-        fail "expected 3 codex-sdlc hook groups, found $ours in $hooks_file"
+        fail "expected $expected codex-sdlc hook groups, found $ours in $hooks_file"
     fi
 fi
 

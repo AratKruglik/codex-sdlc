@@ -16,11 +16,12 @@ description: |
   - Routing (see vue-routing).
   - Forms (see vue-forms).
   - Testing (see vue-testing).
+paths: ["src/**/*.vue", "src/**/*.ts", "src/**/*.js"]
 ---
 
 # Vue 3 Conventions
 
-This skill consolidates idioms for Vue 3 SPA projects with `<script setup>` and the Composition API. Apply alongside `js-foundation:typescript-patterns` (general TS strictness).
+This skill consolidates idioms for Vue 3 SPA projects with `<script setup>` and the Composition API. Apply alongside `sdlc-typescript-patterns` (general TS strictness).
 
 Vue 2 fallback notes are at the end — applied only when project is on `"vue": "^2"`.
 

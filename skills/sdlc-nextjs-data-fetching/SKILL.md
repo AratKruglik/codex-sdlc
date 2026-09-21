@@ -14,6 +14,7 @@ description: |
   - RSC vs Client boundaries (see server-component-patterns).
   - Routing primitives (see nextjs-routing).
   - General conventions (see nextjs-conventions).
+paths: ["app/**", "pages/**", "src/**"]
 ---
 
 # Next.js Data Fetching Patterns

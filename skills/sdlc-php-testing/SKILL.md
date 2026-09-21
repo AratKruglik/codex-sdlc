@@ -10,9 +10,10 @@ description: |
   - Set up and tear down fixtures cleanly and aim for a meaningful coverage target.
 
   Do NOT use this skill for:
-  - PHP language idioms — see php-foundation:php-conventions.
-  - Composer / autoloading — see php-foundation:composer-tooling.
+  - PHP language idioms — see sdlc-php-conventions.
+  - Composer / autoloading — see sdlc-composer-tooling.
   - Framework-specific test helpers (Laravel RefreshDatabase/actingAs, Symfony WebTestCase/KernelTestCase) — those are injected by the framework plugin's QA phase.
+paths: ["tests/**", "**/*Test.php"]
 ---
 
 # PHP Testing Patterns (stack-agnostic)

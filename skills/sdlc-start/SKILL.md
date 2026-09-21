@@ -26,7 +26,9 @@ feature description):
 | `--workflow=NAME` | Force a workflow recipe |
 | `--type=NAME` | Force the task type (feature/fix/hotfix/refactor/docs/chore) |
 | `--redetect-git-flow` | Ignore the cached branching-model detection |
+| `--redetect-stack` | Recompute the content-addressed stack decision |
 | `--force-preflight` | Bypass the dependency preflight cache |
+| `--resume` | Resume the fresh run state for this project |
 
 If the description is empty after stripping flags, ask the user what to build and
 stop. Do not guess.
@@ -42,8 +44,9 @@ Print verbatim:
 
 ## What to do
 
-1. Read `$CODEX_HOME/sdlc-home` to get `SDLC_HOME`. If missing, tell the user to
-   run `bash <repo>/scripts/install.sh` and stop.
+1. Resolve `SDLC_HOME` from `PLUGIN_ROOT`; if unset, read
+   `$CODEX_HOME/sdlc-home`. If neither contains the orchestrator, explain the
+   native marketplace or compatibility-installer setup and stop.
 2. Invoke the `pipeline-orchestrator` skill and follow its algorithm from Step 0.
 3. Pass the cleaned feature description and any parsed flags to it.
 

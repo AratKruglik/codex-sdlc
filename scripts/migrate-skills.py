@@ -83,17 +83,23 @@ def main() -> int:
         dest = out_root / "skills" / name
 
         text = s.read_text(encoding="utf-8")
-        text = text.replace("CLAUDE.md", "AGENTS.md")
+        text = text.replace("CLAUDE.md", "AGENTS.md")  # port-ok: upstream source token
         text = text.replace("architect-conventions", "sdlc-architect-conventions")
         text = text.replace("sdlc-sdlc-architect-conventions", "sdlc-architect-conventions")
         # The frontmatter name must equal the directory name or `$name` invocation fails.
         text = re.sub(r"^name:.*$", f"name: {name}", text, count=1, flags=re.M)
+        # Claude path activation is not a Codex contract. Keep the paths as scope
+        # guidance and use Codex invocation metadata for explicit pipeline loading.
+        text = re.sub(r'^user-invocable:.*\n', '', text, flags=re.M)
 
         if args.dry_run:
             print(f"would write skills/{name}/SKILL.md")
         else:
             dest.mkdir(parents=True, exist_ok=True)
             (dest / "SKILL.md").write_text(text, encoding="utf-8")
+            (dest / 'agents').mkdir(exist_ok=True)
+            (dest / 'agents/openai.yaml').write_text(
+                'policy:\n  allow_implicit_invocation: false\n', encoding='utf-8')
             for extra in s.parent.iterdir():
                 if extra.name == "SKILL.md":
                     continue

@@ -4,6 +4,7 @@ description: |
   Consolidated Laravel project conventions: Action pattern, Form Requests, Policies, routing, Inertia integration, code style.
   Apply when: writing or reviewing Laravel backend code (controllers, actions, requests, policies, providers).
   Activated automatically by laravel-plugin/stack.md as a convention skill for the development phase.
+paths: ["app/**", "routes/**", "config/**", "database/**", "resources/views/**"]
 ---
 
 # Laravel Conventions
@@ -233,7 +234,7 @@ class SubscriptionResource extends JsonResource
 
 ## 7. Code style
 
-General PHP style (PSR-12, `declare(strict_types=1)`, enums, readonly, single quotes, `fn` arrow functions) lives in `php-foundation:php-conventions` — follow it. Laravel-specific additions on top:
+General PHP style (PSR-12, `declare(strict_types=1)`, enums, readonly, single quotes, `fn` arrow functions) lives in `sdlc-php-conventions` — follow it. Laravel-specific additions on top:
 
 - Pint runs auto-fix on the Stop hook (laravel-plugin provides one) — do not hand-tune whitespace Pint owns.
 - PHPStan / Larastan level 6+ where the project supports it.

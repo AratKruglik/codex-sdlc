@@ -10,9 +10,10 @@ description: |
   - Format code consistently with dotnet format.
 
   Do NOT use this skill for:
-  - Framework-specific tooling (dotnet ef migrations, aspnet-codegenerator — those are in aspnet-core-plugin:aspnet-conventions).
-  - Testing patterns — see csharp-foundation:dotnet-testing.
-  - C# language idioms — see csharp-foundation:csharp-conventions.
+  - Framework-specific tooling (dotnet ef migrations, aspnet-codegenerator — those are in sdlc-aspnet-conventions).
+  - Testing patterns — see sdlc-dotnet-testing.
+  - C# language idioms — see sdlc-csharp-conventions.
+paths: ["**/*.csproj", "**/*.sln", "Directory.Build.props", ".editorconfig"]
 ---
 
 # .NET Tooling (stack-agnostic)

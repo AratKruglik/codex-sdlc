@@ -1,7 +1,7 @@
 ---
 name: sdlc-django-conventions
 description: |
-  Django web framework conventions: app layout, settings split (base/local/production), URLconf with app namespacing, CBV and DRF ViewSets, DRF serializers and permissions, form validation, signals, Django admin registration, and middleware. Activated automatically by django-plugin/stack.md. Works alongside python-foundation:python-conventions and django-plugin:django-orm-patterns.
+  Django web framework conventions: app layout, settings split (base/local/production), URLconf with app namespacing, CBV and DRF ViewSets, DRF serializers and permissions, form validation, signals, Django admin registration, and middleware. Activated automatically by django-plugin/stack.md. Works alongside sdlc-python-conventions and sdlc-django-orm-patterns.
 
   Use this skill to:
   - Structure a Django project with multiple apps and correct URLconf hierarchy.
@@ -11,14 +11,15 @@ description: |
   - Register models in Django admin with useful list_display and search_fields.
 
   Do NOT use this skill for:
-  - Django ORM model field finalization and migration patterns — see django-plugin:django-orm-patterns.
-  - Python language idioms (type hints, dataclasses, enums) — see python-foundation:python-conventions.
-  - Testing patterns — see python-foundation:pytest-testing.
+  - Django ORM model field finalization and migration patterns — see sdlc-django-orm-patterns.
+  - Python language idioms (type hints, dataclasses, enums) — see sdlc-python-conventions.
+  - Testing patterns — see sdlc-pytest-testing.
+paths: ["**/*.py", "**/templates/**"]
 ---
 
 # Django Conventions
 
-This skill encodes the conventions used across modern Django projects (Django 4.x / 5.x). Apply alongside `python-foundation:python-conventions` (language idioms) and `django-plugin:django-orm-patterns` (model/query patterns) when implementing features.
+This skill encodes the conventions used across modern Django projects (Django 4.x / 5.x). Apply alongside `sdlc-python-conventions` (language idioms) and `sdlc-django-orm-patterns` (model/query patterns) when implementing features.
 
 ## 1. Detection
 

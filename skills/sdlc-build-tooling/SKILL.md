@@ -10,8 +10,9 @@ description: |
   - Handle multi-module projects.
 
   Do NOT use this skill for:
-  - Framework-specific build plugins (Spring Boot Gradle plugin — in spring-boot-plugin:spring-conventions).
+  - Framework-specific build plugins (Spring Boot Gradle plugin — in sdlc-spring-conventions).
   - CI/CD pipeline config.
+paths: ["pom.xml", "build.gradle*", "settings.gradle*", "gradle/**"]
 ---
 
 # Build Tooling (Maven & Gradle, stack-agnostic)

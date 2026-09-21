@@ -5,23 +5,16 @@ description: List all stack profiles in the codex-sdlc registry, with priority, 
 
 # $sdlc-list-stacks
 
-List every `stack.md` profile registered in installed plugins. Shows which one would match the current project.
+List every bundled stack profile and show the exact aspect-level decision for the current project.
 
 ## What this command does
 
-1. Use `Glob` to find all stack profiles:
-   ```
-   {SDLC_HOME}/stacks/*.md
-   ```
-2. For each profile found:
-   - `Read` the file.
-   - Parse the YAML frontmatter (`stack`, `priority`, `detect`).
-   - Evaluate `detect` rules against the current working directory:
-     - `detect.any: ["*"]` → always matches.
-     - `detect.all: [...]` → all sub-rules must match.
-     - `file_exists: <path>` → check via `Glob` if file exists in project root.
-     - `file_contains: { path, pattern }` → `Read` the file and run regex.
-3. Print a table summarizing each profile.
+1. Resolve `SDLC_HOME` from `PLUGIN_ROOT` or `$CODEX_HOME/sdlc-home`.
+2. Run `python3 {SDLC_HOME}/scripts/detect-stack.py --repo .` and parse its JSON.
+3. Read the profile files only to render their detection rules. Use the JSON's
+   `matched_profiles`, `active_profiles`, `aspect_ties`, provider closure, agents
+   and skills as the decision; do not reimplement detection in the model.
+4. Print a concise profile table, then the aspect winners and provider closure.
 
 ## Output format
 
@@ -32,14 +25,15 @@ Stack profiles found:
   🎯 laravel       priority=100   matches: composer.json + laravel/framework
   🎯 django        priority=100   no match: manage.py not present
 
-Active profile for this project: laravel (from laravel-plugin/stack.md)
+Active aspects: backend=laravel, database=laravel, frontend=inertia-vue
+Providers: sdlc, php-foundation, laravel-plugin, js-foundation, vue-plugin, inertia-vue-plugin
 Override with: $sdlc-start --stack=NAME "<feature>"
 ```
 
 If no profiles found except vanilla:
 ```
-Only the vanilla profile is registered. Install a framework plugin
-(e.g. /plugin install laravel-plugin@sdlc-marketplace) to add stack-specific agents.
+Only the vanilla profile matched. Add or adjust a profile under the distribution's
+`stacks/` directory when this project needs a new provider.
 ```
 
 ## When to use

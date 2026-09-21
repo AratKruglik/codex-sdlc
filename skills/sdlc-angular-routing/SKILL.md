@@ -15,6 +15,7 @@ description: |
   - State management (see angular-state-and-rx).
   - Forms (see angular-forms).
   - Testing routes (see angular-testing).
+paths: ["src/**/*.ts"]
 ---
 
 # Angular Routing

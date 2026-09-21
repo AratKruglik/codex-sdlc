@@ -1,6 +1,22 @@
 {
   "name": "codex-sdlc",
-  "version": "0.1.0",
-  "description": "Universal SDLC orchestrator for Codex with stack provider auto-discovery. Owns the pipeline; stack profiles register frameworks. Git-flow aware: detects the branching model, classifies the task type, proposes a branch, and targets the PR at the right base.",
-  "skills": "./skills/"
+  "version": "2.0.0",
+  "description": "Universal SDLC orchestration for Codex with automatic stack detection, provider composition, specialized roles, resumable workflows and review gates.",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Codex SDLC",
+    "shortDescription": "Stack-aware SDLC pipelines",
+    "longDescription": "Detects the project's technology stack and coordinates planning, implementation, QA, security, database and documentation roles with reviewable artifacts.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Engineering",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Run the SDLC pipeline for this feature",
+      "Detect this project's stack and show the active providers",
+      "Diagnose my Codex SDLC installation"
+    ],
+    "brandColor": "#10A37F"
+  }
 }

@@ -8,18 +8,16 @@ description: Materialize stack-specific security patterns into the current proje
 One-time (re-runnable) command that writes stack-specific security rules into
 `.codex/security-patterns.yaml` and `.codex/security-guidance.md` in the current project.
 
-> **What consumes these files changed in the port.** Under Claude Code they were read by the
-> external `security-guidance` plugin. Codex has no such plugin, so the consumer is now our own
-> security phase: the orchestrator sets `CONTEXT.security_guidance_available` from the presence
-> of `{SDLC_HOME}/security-patterns/*.yaml`, and the security-phase prompt reads the
-> materialised project files directly. Running this command is therefore what makes the
-> security phase stack-aware rather than generic OWASP.
+The pipeline's own security phase consumes these files. It also reads bundled provider
+fragments directly, so a normal run is stack-aware without initialization; this command
+materializes the resolved rules inside a project for inspection and project-local extension.
 
-Run this command after installing security-guidance, when changing stack plugins, or when updating the marketplace (re-running regenerates the managed block only).
+Run this command when changing stacks or after upgrading the marketplace. Re-running it
+regenerates only the managed block.
 
 ## Prerequisites
 
-- No plugin install is required. Under Claude Code these files fed the external `security-guidance` plugin; on Codex the consumer is this repository's own security phase, so materializing them is sufficient on its own.
+- No additional plugin install is required; the consumer is this repository's own security phase.
 - The current directory must be a project root (contains `.codex/` or the command creates it).
 
 ## Arguments
@@ -30,10 +28,12 @@ Run this command after installing security-guidance, when changing stack plugins
 
 ### 1. Detect active stack plugins
 
-Same detection logic as `$sdlc-list-stacks` — find all installed `stack.md` files and evaluate their `detect` rules against the current working directory. Collect the winning plugin(s). Always include:
+Run `python3 {SDLC_HOME}/scripts/detect-stack.py --repo .` and use its
+`providers` dependency closure. This guarantees security rules follow the same
+aspect winners and foundation dependencies as the pipeline. Always include:
 
 - `sdlc` core (base patterns apply to every project)
-- `js-foundation` (if any JS/TS stack is active)
+- every foundation returned by the provider closure
 
 ### 2. Collect security-patterns fragments
 
@@ -114,14 +114,13 @@ Content inside the block:
 
 If a stack's `stack.md` has no `security` injection block, skip that stack silently.
 
-### 5. Check security-guidance plugin presence
+### 5. Confirm pipeline consumption
 
-Use `Glob {SDLC_HOME}/security-patterns/*.yaml`. If not found, append:
+Use `Glob {SDLC_HOME}/security-patterns/*.yaml`. If no fragments exist, append:
 
 ```text
-ℹ️  Rules materialized. They take effect on the next pipeline run: the orchestrator
-   sets CONTEXT.security_guidance_available from {SDLC_HOME}/security-patterns/*.yaml
-   and the security phase reads the project files written above.
+⚠️ No bundled security fragments were found. The generated project files remain
+   inspectable, but the installation should be repaired with $sdlc-doctor.
 ```
 
 ### 6. Print summary
@@ -139,10 +138,10 @@ Rules by source:
   nextjs-plugin:       4 rules
   Total:               14 rules
 
-Security-guidance plugin: ✅ active / ⚠️ not installed (see above)
+Pipeline consumer: ✅ bundled security phase
 
 Re-run $sdlc-security-init after:
-  - Installing a new stack plugin
+  - Adding or changing a stack provider
   - Upgrading the marketplace
   - Changing the project's detected stack
 ```
@@ -153,7 +152,7 @@ In dry-run mode, print the full content that WOULD be written to each file (or t
 
 ## Instructions
 
-- Use `Glob` + `Read` to discover plugin paths. Do not hardcode paths.
+- Use the detector result plus `Read`; do not implement a second detector.
 - Merge rules programmatically — do not invent rules that are not in the fragment files.
 - The managed block markers are the idempotency contract. Never remove content outside them.
 - Print the summary last. Be terse — counts and sources, no narrative.

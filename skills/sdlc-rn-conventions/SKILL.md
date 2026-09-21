@@ -15,6 +15,7 @@ description: |
   - Navigation (see rn-navigation).
   - Storage (see rn-state-and-storage).
   - Testing (see rn-testing).
+paths: ["**/*.tsx", "**/*.ts", "**/*.jsx", "**/*.js"]
 ---
 
 # React Native Conventions

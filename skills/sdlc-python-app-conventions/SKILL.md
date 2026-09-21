@@ -11,10 +11,11 @@ description: |
   - Package a Python project correctly with pyproject.toml.
 
   Do NOT use this skill for:
-  - Language idioms (type hints, dataclasses, enums, match/case) — see python-foundation:python-conventions.
-  - Package manager commands (ruff, mypy, pip/poetry/uv) — see python-foundation:python-tooling.
-  - Testing patterns — see python-foundation:pytest-testing.
+  - Language idioms (type hints, dataclasses, enums, match/case) — see sdlc-python-conventions.
+  - Package manager commands (ruff, mypy, pip/poetry/uv) — see sdlc-python-tooling.
+  - Testing patterns — see sdlc-pytest-testing.
   - Web framework patterns (Django/FastAPI/Flask) — see those framework plugin skills.
+paths: ["**/*.py"]
 ---
 
 # Python Application Conventions

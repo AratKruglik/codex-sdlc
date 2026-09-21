@@ -1,7 +1,7 @@
 ---
 name: sdlc-aspnet-conventions
 description: |
-  ASP.NET Core web framework conventions: Minimal API vs MVC controllers, Program.cs composition, DI lifetimes (Scoped/Singleton/Transient), Options pattern with IOptions<T>, middleware ordering (HTTPS redirect → routing → authentication → authorization), model binding and validation (FluentValidation / DataAnnotations), ProblemDetails error handling, structured logging with ILogger<T>, configuration layering (appsettings.json + environment variables + User Secrets), and health checks. Works alongside csharp-foundation:csharp-conventions and aspnet-core-plugin:efcore-patterns.
+  ASP.NET Core web framework conventions: Minimal API vs MVC controllers, Program.cs composition, DI lifetimes (Scoped/Singleton/Transient), Options pattern with IOptions<T>, middleware ordering (HTTPS redirect → routing → authentication → authorization), model binding and validation (FluentValidation / DataAnnotations), ProblemDetails error handling, structured logging with ILogger<T>, configuration layering (appsettings.json + environment variables + User Secrets), and health checks. Works alongside sdlc-csharp-conventions and sdlc-efcore-patterns.
 
   Use this skill to:
   - Compose Program.cs correctly — register services, configure middleware in the right order, map endpoints.
@@ -11,9 +11,10 @@ description: |
   - Configure structured logging and health checks for production readiness.
 
   Do NOT use this skill for:
-  - EF Core entity configuration and migrations — see aspnet-core-plugin:efcore-patterns.
-  - C# language idioms — see csharp-foundation:csharp-conventions.
-  - Testing — see csharp-foundation:dotnet-testing.
+  - EF Core entity configuration and migrations — see sdlc-efcore-patterns.
+  - C# language idioms — see sdlc-csharp-conventions.
+  - Testing — see sdlc-dotnet-testing.
+paths: ["**/*.cs", "**/*.csproj", "appsettings*.json"]
 ---
 
 # ASP.NET Core Conventions

@@ -10,9 +10,10 @@ description: |
   - Use composer scripts and platform config consistently.
 
   Do NOT use this skill for:
-  - PHP language idioms — see php-foundation:php-conventions.
-  - Testing setup and runners — see php-foundation:php-testing.
+  - PHP language idioms — see sdlc-php-conventions.
+  - Testing setup and runners — see sdlc-php-testing.
   - Framework-specific package guidance (Laravel/Symfony bundles) — those live in framework plugin skills.
+paths: ["composer.json", "composer.lock"]
 ---
 
 # Composer Tooling (stack-agnostic)

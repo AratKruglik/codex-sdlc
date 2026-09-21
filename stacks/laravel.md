@@ -41,8 +41,8 @@ Note: this plugin does NOT declare `development.frontend`. That slot is filled b
 - sdlc-php-conventions
 - sdlc-composer-tooling
 - sdlc-php-testing
-- sdlc-laravel-conventions
-- sdlc-eloquent-patterns
+- laravel:laravel-conventions
+- laravel:eloquent-patterns
 
 ## Extra phases
 
@@ -72,7 +72,7 @@ For development phase (backend aspect), inject:
 > - Eloquent over raw SQL; if raw SQL is necessary, use parameterized bindings
 > - Resource controllers with explicit `__invoke` methods for non-CRUD endpoints
 >
-> Apply skills: `sdlc-laravel-conventions`, `sdlc-eloquent-patterns`.
+> Apply skills: `laravel:laravel-conventions`, `laravel:eloquent-patterns`.
 >
 > If Laravel Boost MCP is available (`mcp__laravel-boost__artisan`), prefer it for `make:*` Artisan commands; otherwise use Bash.
 >
@@ -115,10 +115,4 @@ The `laravel-boost` MCP server provides Artisan-aware tools (`mcp__laravel-boost
 
 **Detection:** if `laravel/boost` appears in `composer.json` `require-dev`, the server is likely installed. Wiring is manual — see `mcp.json` for the fragment to merge into the project's `.mcp.json`.
 
-**Runtime detection:** the Boost MCP server is launched through
-`scripts/laravel-boost-launcher.sh`, which resolves Sail / docker compose / Herd /
-system PHP per project and finds artisan inside the container rather than assuming
-`/var/www`. Override with `mcp.laravel_boost.command` in `.codex/sdlc.local.yaml`.
-
-**Graceful degradation:** agents fall back to `php artisan …` (or the project's own
-runner from `phase_command_overrides`) when Boost MCP tools are unavailable.
+**Graceful degradation:** agents fall back to `php artisan …` (or `docker compose exec -T app php artisan …`) when Boost MCP tools are unavailable.

@@ -15,6 +15,7 @@ description: |
   - Routing (see angular-routing).
   - Forms (see angular-forms).
   - Testing (see angular-testing).
+paths: ["src/**/*.ts", "src/**/*.html"]
 ---
 
 # Angular Conventions

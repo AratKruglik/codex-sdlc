@@ -14,6 +14,7 @@ description: |
   - Test framework setup (Jest/Vitest config — usually already in place).
   - Frontend tests.
   - Load testing (out of QA scope).
+paths: ["**/*.spec.ts", "test/**"]
 ---
 
 # NestJS Testing

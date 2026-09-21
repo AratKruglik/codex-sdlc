@@ -14,6 +14,7 @@ description: |
   - Data fetching per route (see nextjs-data-fetching).
   - General file conventions (see nextjs-conventions).
   - RSC vs Client (see server-component-patterns).
+paths: ["app/**", "pages/**", "src/**"]
 ---
 
 # Next.js Routing Patterns

@@ -11,9 +11,10 @@ description: |
   - Keep model metadata visible to Alembic autogenerate.
 
   Do NOT use this skill for:
-  - FastAPI async engine/session lifecycle — see fastapi-plugin:sqlalchemy-patterns.
-  - Flask-SQLAlchemy extension setup and Flask-Migrate — see flask-plugin:sqlalchemy-patterns.
-  - Python idioms — see python-foundation:python-conventions.
+  - FastAPI async engine/session lifecycle — see sdlc-fastapi-sqlalchemy-patterns.
+  - Flask-SQLAlchemy extension setup and Flask-Migrate — see sdlc-flask-sqlalchemy-patterns.
+  - Python idioms — see sdlc-python-conventions.
+paths: ["**/*.py"]
 ---
 
 # SQLAlchemy 2.0 Patterns (framework-agnostic core)

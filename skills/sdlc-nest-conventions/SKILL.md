@@ -15,11 +15,12 @@ description: |
   - ORM/data access (see nest-data-layer).
   - GraphQL/WebSockets/Microservices (see nest-advanced).
   - Testing (see nest-testing).
+paths: ["src/**/*.ts"]
 ---
 
 # NestJS Conventions
 
-This skill encodes module-level idioms for NestJS backend code. Apply alongside `decorator-patterns` (decorator-specific syntax) and `js-foundation:typescript-patterns` (general TS strictness).
+This skill encodes module-level idioms for NestJS backend code. Apply alongside `decorator-patterns` (decorator-specific syntax) and `sdlc-typescript-patterns` (general TS strictness).
 
 ## Project layout
 

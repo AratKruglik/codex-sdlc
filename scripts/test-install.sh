@@ -50,8 +50,8 @@ run_case() {
     assert "$case_name: discovery root readable" \
         "[ -r '$skills_root/sdlc-start/SKILL.md' ]"
 
-    assert "$case_name: hooks.json has 3 codex-sdlc groups" \
-        "[ \"\$(python3 -c \"import json; d=json.load(open('$codex_home/hooks.json')); print(sum(1 for v in d.get('hooks', {}).values() for g in v if g.get('_codex_sdlc')))\")\" = '3' ]"
+    assert "$case_name: hooks.json has 7 codex-sdlc groups" \
+        "[ \"\$(python3 -c \"import json; d=json.load(open('$codex_home/hooks.json')); print(sum(1 for v in d.get('hooks', {}).values() for g in v if g.get('_codex_sdlc')))\")\" = '7' ]"
 
     assert "$case_name: config.toml has exactly one managed block" \
         "[ \"\$(grep -cF '# >>> codex-sdlc managed block >>>' '$codex_home/config.toml')\" = '1' ]"
@@ -76,8 +76,8 @@ run_case() {
     assert "$case_name: re-run does not duplicate managed block" \
         "[ \"\$(grep -cF '# >>> codex-sdlc managed block >>>' '$codex_home/config.toml')\" = '1' ]"
 
-    assert "$case_name: re-run hooks.json still has exactly 3 codex-sdlc groups" \
-        "[ \"\$(python3 -c \"import json; d=json.load(open('$codex_home/hooks.json')); print(sum(1 for v in d.get('hooks', {}).values() for g in v if g.get('_codex_sdlc')))\")\" = '3' ]"
+    assert "$case_name: re-run hooks.json still has exactly 7 codex-sdlc groups" \
+        "[ \"\$(python3 -c \"import json; d=json.load(open('$codex_home/hooks.json')); print(sum(1 for v in d.get('hooks', {}).values() for g in v if g.get('_codex_sdlc')))\")\" = '7' ]"
 
     rm -rf "$tmp"
 }

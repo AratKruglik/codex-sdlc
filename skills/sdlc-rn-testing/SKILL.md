@@ -12,8 +12,9 @@ description: |
 
   Do NOT use this skill for:
   - General RN conventions (see rn-conventions).
-  - Web-React testing (see react-plugin:react-testing — different jsdom setup).
+  - Web-React testing (see sdlc-react-testing — different jsdom setup).
   - Plain Node testing patterns (see nodejs-plugin equivalents).
+paths: ["**/*.test.{ts,tsx,js,jsx}", "__tests__/**"]
 ---
 
 # React Native Testing

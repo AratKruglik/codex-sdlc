@@ -12,13 +12,14 @@ description: |
 
   Do NOT use this skill for:
   - Creating actual migrations (makemigrations) — that is django-migrations-specialist.
-  - Web view / API patterns — see django-plugin:django-conventions.
-  - Python idioms — see python-foundation:python-conventions.
+  - Web view / API patterns — see sdlc-django-conventions.
+  - Python idioms — see sdlc-python-conventions.
+paths: ["**/*.py", "**/migrations/**"]
 ---
 
 # Django ORM Patterns
 
-This skill covers Django ORM model definitions, query patterns, and database-level options. Apply alongside `django-plugin:django-conventions` when implementing features.
+This skill covers Django ORM model definitions, query patterns, and database-level options. Apply alongside `sdlc-django-conventions` when implementing features.
 
 **Role split:**
 - `django-architect` uses this skill for model *definitions* — fields, `__str__`, choices, `class Meta` ordering, custom managers, and query patterns.

@@ -48,7 +48,7 @@ For development phase, inject:
    If superpowers is available, invoke superpowers:verification-before-completion before returning, to systematically verify the implementation against acceptance criteria."
 
 For qa phase, inject:
-  "Detect test framework from devDependencies in package.json: jest → Jest, vitest → Vitest, mocha → Mocha, sdlc-test → built-in. Match existing tests' style.
+  "Detect test framework from devDependencies in package.json: jest → Jest, vitest → Vitest, mocha → Mocha, node:test → built-in. Match existing tests' style.
    Run tests via the script defined in package.json scripts.test (auto-detect runner per the post_pipeline_checks pattern). If a coverage script exists, prefer it.
    For TypeScript: ensure tests are also strictly typed. Run `npx tsc --noEmit` after writing tests; type errors in test files block completion just like in source files. If the project has separate tsconfig for tests (tsconfig.test.json), use it.
    For HTTP routes, use supertest or framework-native test client (Fastify .inject(), Koa request).
@@ -71,7 +71,7 @@ For security phase, inject:
 
 ## Post-pipeline checks
 
-The plugin auto-detects the package manager from the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm) and runs the equivalent command. Override per-project via `.claude/sdlc.local.yaml` `post_pipeline_checks` if you need explicit control (Yarn Berry workspaces, custom monorepo runner, etc.).
+The plugin auto-detects the package manager from the lockfile (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, otherwise npm) and runs the equivalent command. Override per-project via `.codex/sdlc.local.yaml` `post_pipeline_checks` if you need explicit control (Yarn Berry workspaces, custom monorepo runner, etc.).
 
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm test; elif [ -f yarn.lock ]; then yarn test; else npm test; fi'
 - sh -c 'if [ -f pnpm-lock.yaml ]; then pnpm run lint 2>/dev/null || true; elif [ -f yarn.lock ]; then yarn run lint 2>/dev/null || true; else npm run lint --if-present; fi'

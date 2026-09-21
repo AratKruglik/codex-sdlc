@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install codex-sdlc into a Codex environment.
 #
-# Codex has no documented plugin cache path and no plugin-root environment
-# variable, so installation is explicit: this script materialises the pieces
-# into the locations Codex actually documents.
+# Compatibility installer for named custom roles and standalone CLI discovery.
+# Native marketplace installs provide PLUGIN_ROOT/PLUGIN_DATA, skills and hooks;
+# custom role TOMLs still require ~/.codex/agents or .codex/agents registration.
 #
 #   agents/*.toml          -> $CODEX_HOME/agents/
 #   skills/*/SKILL.md      -> $HOME/.agents/skills/            (user scope)
@@ -92,7 +92,7 @@ else
         say "     Inspect $CODEX_HOME/hooks.json and re-run."
     fi
 fi
-run chmod +x "$SDLC_HOME"/hooks/*.sh
+run chmod +x "$SDLC_HOME"/hooks/*.sh "$SDLC_HOME"/hooks/*.py
 
 # ── 4. agent registry in config.toml ────────────────────────────────────────
 # Written as a managed block so a re-run replaces it without touching the

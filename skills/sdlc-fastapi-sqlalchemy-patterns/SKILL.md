@@ -1,7 +1,7 @@
 ---
 name: sdlc-fastapi-sqlalchemy-patterns
 description: |
-  FastAPI-specific delta on top of python-foundation:sqlalchemy-patterns: async engine and AsyncSession lifecycle, get_db dependency injection, async-safe lazy loading rules, async Alembic env.py wiring. Used by fastapi-architect (model definitions) and alembic-specialist (column type finalization and migration generation). Activated automatically by fastapi-plugin/stack.md.
+  FastAPI-specific delta on top of sdlc-sqlalchemy-patterns: async engine and AsyncSession lifecycle, get_db dependency injection, async-safe lazy loading rules, async Alembic env.py wiring. Used by fastapi-architect (model definitions) and alembic-specialist (column type finalization and migration generation). Activated automatically by fastapi-plugin/stack.md.
 
   Use this skill to:
   - Manage async database sessions with AsyncSession and async_sessionmaker.
@@ -10,14 +10,15 @@ description: |
   - Integrate async Alembic env.py for migration autogeneration.
 
   Do NOT use this skill for:
-  - Framework-agnostic model, column, relationship, and querying rules — see python-foundation:sqlalchemy-patterns (load it first).
-  - FastAPI routing and Pydantic schemas — see fastapi-plugin:fastapi-conventions.
+  - Framework-agnostic model, column, relationship, and querying rules — see sdlc-sqlalchemy-patterns (load it first).
+  - FastAPI routing and Pydantic schemas — see sdlc-fastapi-conventions.
   - Alembic migration execution (that's alembic-specialist's job) — this skill covers definitions.
+paths: ["**/*.py"]
 ---
 
 # SQLAlchemy Patterns for FastAPI (async delta)
 
-**Load `python-foundation:sqlalchemy-patterns` via the Skill tool FIRST.** It contains the shared SQLAlchemy 2.0 core: detection, `Mapped`/`mapped_column` model definition, column type guidance, `select()` querying, relationship structure, lazy-strategy overview, and migration metadata rules. This skill covers only the async/FastAPI delta.
+**Load `sdlc-sqlalchemy-patterns` via the Skill tool FIRST.** It contains the shared SQLAlchemy 2.0 core: detection, `Mapped`/`mapped_column` model definition, column type guidance, `select()` querying, relationship structure, lazy-strategy overview, and migration metadata rules. This skill covers only the async/FastAPI delta.
 
 ---
 

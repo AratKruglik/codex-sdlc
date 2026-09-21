@@ -1,5 +1,43 @@
 # Changelog
 
+## 2.0.0 — upstream 2.0 parity and native Codex marketplace
+
+Ported from `AratKruglik/claude-sdlc` release `2.0.0`, commit
+`4c09bc9658e2672683691ac476368c4a1c696b27`.
+
+### Provider architecture
+
+- Restored the upstream provider graph with 24 logical providers, 19 stack
+  profiles, foundation dependencies, protected configuration and post-checks.
+- Added deterministic per-aspect stack selection, tie detection, dependency
+  closure and content-addressed caching in `scripts/detect-stack.py`.
+- Refreshed 48 generated roles and 61 framework convention skills while keeping
+  the three hand-ported core skills protected from migration overwrites.
+
+### Pipeline behavior
+
+- Ported parallel workflow groups, per-dispatch retries, resumable state,
+  conditional members, backend-to-frontend contracts and disjoint-path checks.
+- Kept two-pass development with a user approval gate and added post-check repair.
+- Made security report-only; critical and high fixes return to development and QA
+  verifies them.
+- Added native bundled-role dispatch so stack-selected roles work without global
+  custom-agent registration. The compatibility installer still registers named
+  roles.
+
+### Codex integration
+
+- Added portable and compatibility plugin manifests plus a repository marketplace
+  manifest validated with the Codex plugin CLI.
+- Added lifecycle hooks for stack caching, provider configuration protection,
+  commit guarding, formatter dispatch, model mismatch correction and telemetry.
+- Records token usage only from recognized Codex usage events; unavailable data
+  remains unavailable and compact-summary estimates stay separate.
+- Resolves optional capabilities from `codex plugin list --json`, verifies their
+  skills and versions, and keeps stack detection operational without PyYAML.
+- Added `scripts/sync-upstream.py` and expanded the port verifier for marketplace,
+  detector and hook contracts.
+
 ## 0.1.0 — initial Codex port
 
 Ported from AratKruglik/claude-sdlc (Claude Code marketplace, v1.4.1).
