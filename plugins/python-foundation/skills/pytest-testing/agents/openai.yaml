@@ -1,0 +1,7 @@
+interface:
+  display_name: "Pytest Testing"
+  short_description: "pytest testing patterns for any Python project: test\u2026"
+  default_prompt: "Use $python-foundation:pytest-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

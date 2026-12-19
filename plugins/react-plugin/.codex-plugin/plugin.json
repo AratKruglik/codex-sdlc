@@ -1,0 +1,39 @@
+{
+  "name": "react-plugin",
+  "version": "3.0.0",
+  "description": "React SPA frontend stack provider for SDLC marketplace. Components, hooks, state management, routing, forms, testing. Composes with backend plugins (nodejs/nestjs/laravel) via aspect resolution. Loses to higher-priority frameworks (nextjs, react-native) on their respective project types.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "spa",
+    "frontend",
+    "typescript",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "React SDLC Stack",
+    "shortDescription": "React SPA frontend stack provider for SDLC marketplace",
+    "longDescription": "React SPA frontend stack provider for SDLC marketplace. Components, hooks, state management, routing, forms, testing. Composes with backend plugins (nodejs/nestjs/laravel) via aspect resolution. Loses to higher-priority frameworks (nextjs, react-native) on their respective project types.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a React feature.",
+      "Run $sdlc:list-stacks to verify React detection."
+    ]
+  },
+  "skills": "./skills/"
+}

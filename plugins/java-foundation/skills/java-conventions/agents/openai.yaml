@@ -1,0 +1,7 @@
+interface:
+  display_name: "Java Conventions"
+  short_description: "Modern Java idioms for any JVM project (Java 17+): records,\u2026"
+  default_prompt: "Use $java-foundation:java-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

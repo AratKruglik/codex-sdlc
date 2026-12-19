@@ -1,0 +1,43 @@
+{
+  "name": "flutter-plugin",
+  "version": "3.0.0",
+  "description": "Flutter stack provider for the SDLC marketplace (priority=300). Detects pubspec.yaml depending on sdk: flutter and claims both backend and frontend aspects, so it wins over dart-plugin on every Flutter project. Covers mobile, web and desktop targets: widget composition, theming, state management (Riverpod / Bloc / Provider — matches what is installed), go_router / Navigator navigation with deep links, platform channels and secure storage, widget / golden / integration_test testing. Adds flutter-architect agent (GPT-6.2 Sol/medium). Reuses Dart skills from dart-foundation.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "flutter",
+    "dart",
+    "mobile",
+    "ios",
+    "android",
+    "riverpod",
+    "bloc",
+    "go-router",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Flutter SDLC Stack",
+    "shortDescription": "Flutter stack provider for the SDLC marketplace (priority=300)",
+    "longDescription": "Flutter stack provider for the SDLC marketplace (priority=300). Detects pubspec.yaml depending on sdk: flutter and claims both backend and frontend aspects, so it wins over dart-plugin on every Flutter project. Covers mobile, web and desktop targets: widget composition, theming, state management (Riverpod / Bloc / Provider — matches what is installed), go_router / Navigator navigation with deep links, platform channels and secure storage, widget / golden / integration_test testing. Adds flutter-architect agent (GPT-6.2 Sol/medium). Reuses Dart skills from dart-foundation.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Flutter feature.",
+      "Run $sdlc:list-stacks to verify Flutter detection."
+    ]
+  },
+  "skills": "./skills/"
+}

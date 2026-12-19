@@ -1,0 +1,7 @@
+interface:
+  display_name: "Php Testing"
+  short_description: "PHPUnit and Pest patterns for any PHP project: test structure,\u2026"
+  default_prompt: "Use $php-foundation:php-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

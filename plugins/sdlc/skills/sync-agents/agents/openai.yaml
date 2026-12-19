@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sync SDLC Agents"
+  short_description: "Sync installed SDLC plugin custom agents into ~/.codex/agents/"
+  default_prompt: "Use $sdlc:sync-agents to register installed SDLC stack agents in Codex."
+
+policy:
+  allow_implicit_invocation: false

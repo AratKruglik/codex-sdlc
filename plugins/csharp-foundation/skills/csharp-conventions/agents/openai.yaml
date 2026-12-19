@@ -1,0 +1,7 @@
+interface:
+  display_name: "Csharp Conventions"
+  short_description: "Modern C# idioms for any .NET project (C# 10+, .NET 6+):\u2026"
+  default_prompt: "Use $csharp-foundation:csharp-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

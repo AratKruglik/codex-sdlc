@@ -1,0 +1,38 @@
+{
+  "name": "java-foundation",
+  "version": "3.0.0",
+  "description": "Shared Java foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: java-conventions (modern Java idioms — records, sealed types, Optional, streams, immutability, null discipline), build-tooling (Maven vs Gradle detection, wrappers, dependency/BOM management, semver) and jvm-testing (JUnit 5, Mockito, AssertJ, Testcontainers). Referenced cross-plugin by every Java framework provider (java-plugin, spring-boot-plugin). No agent, no stack profile — pure shared library.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "java",
+    "jvm",
+    "maven",
+    "gradle",
+    "junit",
+    "shared",
+    "foundation",
+    "sdlc",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Java & JVM Foundation",
+    "shortDescription": "Shared Java foundation skills for the SDLC marketplace",
+    "longDescription": "Shared Java foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: java-conventions (modern Java idioms — records, sealed types, Optional, streams, immutability, null discipline), build-tooling (Maven vs Gradle detection, wrappers, dependency/BOM management, semver) and jvm-testing (JUnit 5, Mockito, AssertJ, Testcontainers). Referenced cross-plugin by every Java framework provider (java-plugin, spring-boot-plugin). No agent, no stack profile — pure shared library.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Apply Java & JVM Foundation conventions."
+    ]
+  },
+  "skills": "./skills/"
+}

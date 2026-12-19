@@ -1,0 +1,7 @@
+interface:
+  display_name: "Vue State Management"
+  short_description: "State management decision tree for Vue 3 SPAs: ref/reactive\u2026"
+  default_prompt: "Use $vue-plugin:vue-state-management for this task."
+
+policy:
+  allow_implicit_invocation: false

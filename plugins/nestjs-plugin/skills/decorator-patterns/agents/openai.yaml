@@ -1,0 +1,7 @@
+interface:
+  display_name: "Decorator Patterns"
+  short_description: "NestJS decorator usage: built-in route/param/class decorators,\u2026"
+  default_prompt: "Use $nestjs-plugin:decorator-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

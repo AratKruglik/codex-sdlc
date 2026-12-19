@@ -1,0 +1,7 @@
+interface:
+  display_name: "Symfony Conventions"
+  short_description: "Consolidated Symfony conventions (Symfony 6.4 / 7.4 / 8.x):\u2026"
+  default_prompt: "Use $symfony-plugin:symfony-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

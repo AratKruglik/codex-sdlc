@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nest Data Layer"
+  short_description: "ORM patterns for NestJS: TypeORM, Prisma, Mongoose. Covers\u2026"
+  default_prompt: "Use $nestjs-plugin:nest-data-layer for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Macos App"
+  short_description: "macOS app specifics: SwiftUI scenes on the Mac (WindowGroup,\u2026"
+  default_prompt: "Use $apple-plugin:macos-app for this task."
+
+policy:
+  allow_implicit_invocation: false

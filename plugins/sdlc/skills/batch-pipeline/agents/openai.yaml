@@ -1,0 +1,7 @@
+interface:
+  display_name: "Batch Pipeline"
+  short_description: "Parallel SDLC batch runner. Analyzes a list of independent\u2026"
+  default_prompt: "Use $sdlc:batch-pipeline for this task."
+
+policy:
+  allow_implicit_invocation: false

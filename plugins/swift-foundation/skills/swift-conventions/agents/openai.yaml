@@ -1,0 +1,7 @@
+interface:
+  display_name: "Swift Conventions"
+  short_description: "Swift language conventions for any Swift codebase: Swift 6\u2026"
+  default_prompt: "Use $swift-foundation:swift-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

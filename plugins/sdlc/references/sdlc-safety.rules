@@ -1,0 +1,68 @@
+# Codex SDLC safety rules — Starlark prefix_rule definitions.
+# Installed into <repo>/.codex/rules/sdlc-safety.rules by `$sdlc:security-init`.
+# Blocks irreversible operations pre-spawn at the Codex execpolicy layer.
+# Test with: codex execpolicy check --pretty --rules .codex/rules/sdlc-safety.rules -- <command>
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Hard resets discard uncommitted work irreversibly. Ask the user or use a non-destructive git command.",
+    match = ["git reset --hard", "git reset --hard HEAD~1"],
+    not_match = ["git reset --soft HEAD~1", "git reset HEAD file.txt"],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", ["--", "."]],
+    decision = "forbidden",
+    justification = "Discarding working-tree edits via git checkout -- or git checkout . cannot be undone.",
+    match = ["git checkout -- src/app.ts", "git checkout ."],
+    not_match = ["git checkout -b feature/billing", "git checkout develop"],
+)
+
+prefix_rule(
+    pattern = ["git", "stash", "drop"],
+    decision = "forbidden",
+    justification = "Dropping a stash permanently destroys saved work.",
+    match = ["git stash drop", "git stash drop stash@{0}"],
+    not_match = ["git stash list", "git stash push"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "git clean permanently removes untracked files.",
+    match = ["git clean -fd", "git clean -f"],
+    not_match = ["git status"],
+)
+
+prefix_rule(
+    pattern = ["git", "restore"],
+    decision = "forbidden",
+    justification = "git restore discards uncommitted modifications irreversibly.",
+    match = ["git restore src/app.ts", "git restore ."],
+    not_match = ["git diff src/app.ts"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "Force-pushing rewrites remote history irreversibly. Push without force flags.",
+    match = ["git push --force origin main", "git push -f origin feature/x", "git push --force-with-lease origin main"],
+    not_match = ["git push origin feature/x", "git push -u origin feature/x"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "forbidden",
+    justification = "Merging a Pull Request stays with a human reviewer. Open the PR with `gh pr create` instead.",
+    match = ["gh pr merge 42", "gh pr merge --squash 42"],
+    not_match = ["gh pr create --title test", "gh pr view 42"],
+)
+
+prefix_rule(
+    pattern = [["cat", "head", "tail", "less", "more", "bat", "sed", "awk"], [".env", ".env.local", ".env.production", ".env.development", ".env.staging"]],
+    decision = "forbidden",
+    justification = "Secret .env files are protected from agent reads. Read .env.example to inspect required variable names.",
+    match = ["cat .env", "head .env.production", "cat .env.local"],
+    not_match = ["cat .env.example", "cat README.md"],
+)

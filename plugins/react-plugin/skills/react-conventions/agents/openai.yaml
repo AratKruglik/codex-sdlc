@@ -1,0 +1,7 @@
+interface:
+  display_name: "React Conventions"
+  short_description: "React component structure, hooks rules, file naming, project\u2026"
+  default_prompt: "Use $react-plugin:react-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

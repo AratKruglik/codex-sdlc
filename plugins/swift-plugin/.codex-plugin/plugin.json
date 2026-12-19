@@ -1,0 +1,40 @@
+{
+  "name": "swift-plugin",
+  "version": "3.0.0",
+  "description": "Plain Swift backend stack provider for the SDLC marketplace (priority=100). Detects Package.swift and registers a swift-architect agent (GPT-6.2 Sol/medium) as the development-phase backend implementer for SwiftPM libraries, command-line tools (swift-argument-parser) and HTTP servers (Vapor, Hummingbird). Xcode app projects are claimed by apple-plugin (priority 300, backend + frontend), so swift-plugin stays inactive there. Reuses shared skills from swift-foundation (swift-conventions, swift-tooling, swift-testing).",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "swift",
+    "swiftpm",
+    "vapor",
+    "hummingbird",
+    "cli",
+    "backend",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Swift SDLC Stack",
+    "shortDescription": "Plain Swift backend stack provider for the SDLC marketplace (priority=100)",
+    "longDescription": "Plain Swift backend stack provider for the SDLC marketplace (priority=100). Detects Package.swift and registers a swift-architect agent (GPT-6.2 Sol/medium) as the development-phase backend implementer for SwiftPM libraries, command-line tools (swift-argument-parser) and HTTP servers (Vapor, Hummingbird). Xcode app projects are claimed by apple-plugin (priority 300, backend + frontend), so swift-plugin stays inactive there. Reuses shared skills from swift-foundation (swift-conventions, swift-tooling, swift-testing).",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Swift feature.",
+      "Run $sdlc:list-stacks to verify Swift detection."
+    ]
+  }
+}

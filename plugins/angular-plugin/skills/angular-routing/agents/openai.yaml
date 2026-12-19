@@ -1,0 +1,7 @@
+interface:
+  display_name: "Angular Routing"
+  short_description: "Angular Router (built-in `@angular/router`) \u2014 route\u2026"
+  default_prompt: "Use $angular-plugin:angular-routing for this task."
+
+policy:
+  allow_implicit_invocation: false

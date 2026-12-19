@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rust Testing"
+  short_description: "Testing Rust code: unit tests in #[cfg(test)] modules,\u2026"
+  default_prompt: "Use $rust-foundation:rust-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

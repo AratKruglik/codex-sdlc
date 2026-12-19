@@ -1,0 +1,7 @@
+interface:
+  display_name: "Go Testing"
+  short_description: "Testing Go code with the standard testing package:\u2026"
+  default_prompt: "Use $go-foundation:go-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

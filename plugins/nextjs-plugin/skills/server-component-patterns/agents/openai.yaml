@@ -1,0 +1,7 @@
+interface:
+  display_name: "Server Component Patterns"
+  short_description: "React Server Components vs Client Components in Next.js: the\u2026"
+  default_prompt: "Use $nextjs-plugin:server-component-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

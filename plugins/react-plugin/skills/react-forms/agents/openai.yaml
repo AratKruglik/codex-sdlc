@@ -1,0 +1,7 @@
+interface:
+  display_name: "React Forms"
+  short_description: "Form patterns for React: react-hook-form (most common), Formik\u2026"
+  default_prompt: "Use $react-plugin:react-forms for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Vue Routing"
+  short_description: "Vue Router v4 (Vue 3 default) \u2014 route configuration, nested\u2026"
+  default_prompt: "Use $vue-plugin:vue-routing for this task."
+
+policy:
+  allow_implicit_invocation: false

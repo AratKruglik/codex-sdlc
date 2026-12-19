@@ -1,0 +1,35 @@
+{
+  "name": "js-foundation",
+  "version": "3.0.0",
+  "description": "Shared JavaScript/TypeScript foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: typescript-patterns (strict TS, branded types, validation at boundary, no-any) and npm-patterns (package manager detection, semver, scripts, lockfile hygiene). Referenced cross-plugin by every JS/TS framework provider (nodejs, nestjs, nextjs, react, react-native, vue, angular). No agent, no stack profile — pure shared library.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "javascript",
+    "shared",
+    "foundation",
+    "sdlc",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "JavaScript & TypeScript Foundation",
+    "shortDescription": "Shared JavaScript/TypeScript foundation skills for the SDLC marketplace",
+    "longDescription": "Shared JavaScript/TypeScript foundation skills for the SDLC marketplace. Contains stack-agnostic conventions: typescript-patterns (strict TS, branded types, validation at boundary, no-any) and npm-patterns (package manager detection, semver, scripts, lockfile hygiene). Referenced cross-plugin by every JS/TS framework provider (nodejs, nestjs, nextjs, react, react-native, vue, angular). No agent, no stack profile — pure shared library.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Apply JavaScript & TypeScript Foundation conventions."
+    ]
+  },
+  "skills": "./skills/"
+}

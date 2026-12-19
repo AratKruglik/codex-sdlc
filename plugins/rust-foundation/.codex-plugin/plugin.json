@@ -1,0 +1,36 @@
+{
+  "name": "rust-foundation",
+  "version": "3.0.0",
+  "description": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error handling with Result / thiserror, no unwrap on input, traits and generics, async with tokio, unsafe discipline, naming), cargo-tooling (Cargo.toml and dependencies, features, workspaces, Cargo.lock policy, cargo build/check/test/run, rustfmt, clippy) and rust-testing (unit and integration tests, #[tokio::test], test doubles behind traits, fixtures, coverage). Referenced by laravel-rust-plugin. No agent, no stack profile — pure shared library.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "rust",
+    "cargo",
+    "tokio",
+    "shared",
+    "foundation",
+    "sdlc",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Rust Foundation",
+    "shortDescription": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error…",
+    "longDescription": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error handling with Result / thiserror, no unwrap on input, traits and generics, async with tokio, unsafe discipline, naming), cargo-tooling (Cargo.toml and dependencies, features, workspaces, Cargo.lock policy, cargo build/check/test/run, rustfmt, clippy) and rust-testing (unit and integration tests, #[tokio::test], test doubles behind traits, fixtures, coverage). Referenced by laravel-rust-plugin. No agent, no stack profile — pure shared library.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Apply Rust Foundation conventions."
+    ]
+  },
+  "skills": "./skills/"
+}

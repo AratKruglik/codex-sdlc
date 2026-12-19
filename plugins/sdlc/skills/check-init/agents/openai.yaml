@@ -1,0 +1,7 @@
+interface:
+  display_name: "Check Init"
+  short_description: "Write .codex/sdlc-check.sh \u2014 one script that runs every\u2026"
+  default_prompt: "Use $sdlc:check-init for this task."
+
+policy:
+  allow_implicit_invocation: false

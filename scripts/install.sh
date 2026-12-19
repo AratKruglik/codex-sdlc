@@ -1,165 +1,108 @@
 #!/usr/bin/env bash
-# Install codex-sdlc into a Codex environment.
+# One-command installer for codex-sdlc plugins and custom agents.
 #
-# Compatibility installer for named custom roles and standalone CLI discovery.
-# Native marketplace installs provide PLUGIN_ROOT/PLUGIN_DATA, skills and hooks;
-# custom role TOMLs still require ~/.codex/agents or .codex/agents registration.
+# Usage:
+#   bash scripts/install.sh [stack-plugin ...]
 #
-#   agents/*.toml          -> $CODEX_HOME/agents/
-#   skills/*/SKILL.md      -> $HOME/.agents/skills/            (user scope)
-#   hooks/*                -> stay in place; $CODEX_HOME/hooks.json points at them
-#   stacks/*.md            -> stay in place; SDLC_HOME env var points at them
-#
-# Idempotent: re-running relinks and rewrites generated blocks only.
-set -euo pipefail
+# Examples:
+#   bash scripts/install.sh                          # install core `sdlc` only
+#   bash scripts/install.sh laravel-plugin inertia-react-plugin
+#   bash scripts/install.sh nextjs-plugin            # automatically includes js-foundation + sdlc
+#   bash scripts/install.sh --all                    # install all 35 plugins
+#   bash scripts/install.sh --local laravel-plugin   # add local checkout as marketplace
+set -uo pipefail
 
-SDLC_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
-SKILLS_ROOT="${SKILLS_ROOT:-$HOME/.agents/skills}"
-DRY_RUN="${DRY_RUN:-0}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+MARKETPLACE_SOURCE="AratKruglik/codex-sdlc"
+MARKETPLACE_NAME="sdlc-marketplace"
+use_local=false
+install_all=false
+plugins=()
 
-say()  { printf '%s\n' "$*"; }
-run()  { if [ "$DRY_RUN" = "1" ]; then say "  [dry-run] $*"; else "$@"; fi; }
-
-say "codex-sdlc installer"
-say "  SDLC_HOME:   $SDLC_HOME"
-say "  CODEX_HOME:  $CODEX_HOME"
-say "  SKILLS_ROOT: $SKILLS_ROOT"
-say ""
-
-# ── 1. agent roles ──────────────────────────────────────────────────────────
-say "1/6 agent roles -> $CODEX_HOME/agents/"
-run mkdir -p "$CODEX_HOME/agents"
-count=0
-for f in "$SDLC_HOME"/agents/*.toml; do
-    [ -e "$f" ] || continue
-    run ln -sfn "$f" "$CODEX_HOME/agents/$(basename "$f")"
-    count=$((count + 1))
+for arg in "$@"; do
+    case "$arg" in
+        --local) use_local=true ;;
+        --all)   install_all=true ;;
+        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        *)       plugins+=("$arg") ;;
+    esac
 done
-say "     linked $count role file(s)"
 
-# ── 2. skills ───────────────────────────────────────────────────────────────
-# Codex discovers skills from .agents/skills (see 00-FINDINGS.md §3), not from
-# the plugin's own skills/ directory when running the CLI standalone.
-# INSTALL_MODE=link (default) symlinks each skill directory; INSTALL_MODE=copy
-# materialises real directories. Use copy if Codex does not follow symlinks in the
-# discovery root — the deref probe below reports which you got.
-say "2/6 skills -> $SKILLS_ROOT/"
-run mkdir -p "$SKILLS_ROOT"
-INSTALL_MODE="${INSTALL_MODE:-link}"
-count=0
-for d in "$SDLC_HOME"/skills/*/; do
-    [ -d "$d" ] || continue
-    name="$(basename "${d%/}")"
-    if [ "$INSTALL_MODE" = "copy" ]; then
-        run rm -rf "$SKILLS_ROOT/$name"
-        run cp -R "${d%/}" "$SKILLS_ROOT/$name"
-    else
-        run ln -sfn "${d%/}" "$SKILLS_ROOT/$name"
-    fi
-    count=$((count + 1))
+command -v codex >/dev/null 2>&1 || {
+    echo "❌ codex CLI not found in PATH. Install OpenAI Codex CLI first: https://developers.openai.com/codex" >&2
+    exit 1
+}
+
+# Resolve foundation dependencies automatically for selected stack plugins
+resolve_foundations() {
+    case "$1" in
+        nodejs-plugin|nestjs-plugin|nextjs-plugin|react-plugin|vue-plugin|angular-plugin|react-native-plugin|inertia-vue-plugin|inertia-react-plugin)
+            echo "js-foundation" ;;
+        laravel-plugin|symfony-plugin)
+            echo "php-foundation" ;;
+        aspnet-core-plugin)
+            echo "csharp-foundation" ;;
+        java-plugin|spring-boot-plugin|kotlin-plugin)
+            echo "java-foundation" ;;
+        python-plugin|django-plugin|fastapi-plugin|flask-plugin)
+            echo "python-foundation" ;;
+        dart-plugin|flutter-plugin)
+            echo "dart-foundation" ;;
+        swift-plugin|apple-plugin)
+            echo "swift-foundation" ;;
+        laravel-rust-plugin)
+            echo "rust-foundation" ;;
+        laravel-go-plugin)
+            echo "go-foundation" ;;
+    esac
+}
+
+if [ "$install_all" = true ]; then
+    while IFS= read -r p; do
+        [ -n "$p" ] && plugins+=("$p")
+    done < <(jq -r '.plugins[].name' "${REPO_ROOT}/.agents/plugins/marketplace.json" 2>/dev/null || ls -1 "${REPO_ROOT}/plugins")
+fi
+
+# Always install sdlc core first, plus required foundation libs, deduplicated
+queue=("sdlc")
+for p in "${plugins[@]+"${plugins[@]}"}"; do
+    fnd=$(resolve_foundations "$p")
+    [ -n "$fnd" ] && queue+=("$fnd")
+    queue+=("$p")
 done
-say "     installed $count skill(s) (mode=$INSTALL_MODE)"
 
-# Discovery-root probe: a skill that is present in the repo but unreadable through
-# $SKILLS_ROOT is invisible to Codex, and no in-repo check would ever notice.
-if [ "$DRY_RUN" != "1" ]; then
-    if [ -r "$SKILLS_ROOT/sdlc-start/SKILL.md" ]; then
-        say "     probe: sdlc-start readable through the discovery root"
-    else
-        say "     WARNING: $SKILLS_ROOT/sdlc-start/SKILL.md is not readable."
-        say "     Re-run with INSTALL_MODE=copy bash scripts/install.sh"
-    fi
-fi
+deduped=()
+seen=" "
+for p in "${queue[@]}"; do
+    case "$seen" in *" ${p} "*) continue ;; esac
+    seen="${seen}${p} "
+    deduped+=("$p")
+done
 
-# ── 3. hooks ────────────────────────────────────────────────────────────────
-say "3/6 hooks -> $CODEX_HOME/hooks.json"
-# Merge, never overwrite and never refuse. A third-party tool (status-bar
-# indicators, telemetry agents) may already own this file. The previous
-# refuse-and-warn behaviour produced the worst outcome available: an install that
-# looks successful while model pinning and phase telemetry are silently absent.
-if [ "$DRY_RUN" = "1" ]; then
-    say "  [dry-run] merge hooks/hooks.json into $CODEX_HOME/hooks.json"
-else
-    run mkdir -p "$CODEX_HOME"
-    if python3 "$SDLC_HOME/scripts/merge-hooks.py" \
-         --ours "$SDLC_HOME/hooks/hooks.json" \
-         --into "$CODEX_HOME/hooks.json" \
-         --sdlc-home "$SDLC_HOME"; then
-        say "     merged (existing third-party hooks preserved)"
-    else
-        say "     WARNING: hook merge failed — model enforcement is NOT active."
-        say "     Inspect $CODEX_HOME/hooks.json and re-run."
-    fi
-fi
-run chmod +x "$SDLC_HOME"/hooks/*.sh "$SDLC_HOME"/hooks/*.py
+src="$MARKETPLACE_SOURCE"
+[ "$use_local" = true ] && src="$REPO_ROOT"
 
-# ── 4. agent registry in config.toml ────────────────────────────────────────
-# Written as a managed block so a re-run replaces it without touching the
-# user's own settings.
-say "4/6 agent registry -> $CODEX_HOME/config.toml"
-BLOCK_START="# >>> codex-sdlc managed block >>>"
-BLOCK_END="# <<< codex-sdlc managed block <<<"
-tmp="$(mktemp)"
-{
-    printf '%s\n' "$BLOCK_START"
-    printf '# Generated by codex-sdlc install.sh. Edits inside this block are lost on re-run.\n'
-    printf '[agents]\n'
-    printf 'enabled = true\n'
-    printf 'max_concurrent_threads_per_session = 4\n'
-    printf 'default_subagent_model = "gpt-5.6-terra"\n'
-    printf 'default_subagent_reasoning_effort = "medium"\n\n'
-    for f in "$SDLC_HOME"/agents/*.toml; do
-        [ -e "$f" ] || continue
-        n="$(basename "$f" .toml)"
-        printf '[agents.%s]\n' "$n"
-        printf 'config_file = "%s"\n' "$f"
-        printf 'description = %s\n\n' "$(grep -m1 '^description = ' "$f" | cut -d' ' -f3-)"
-    done
-    printf '%s\n' "$BLOCK_END"
-} > "$tmp"
+echo "1/3 Adding Codex marketplace (${src})..."
+codex plugin marketplace add "$src"
 
-if [ "$DRY_RUN" = "1" ]; then
-    say "  [dry-run] would install managed block ($(wc -l < "$tmp") lines)"
-    rm -f "$tmp"
-else
-    touch "$CODEX_HOME/config.toml"
-    if grep -qF "$BLOCK_START" "$CODEX_HOME/config.toml"; then
-        awk -v s="$BLOCK_START" -v e="$BLOCK_END" '
-            index($0, s) { skip = 1 }
-            !skip { print }
-            index($0, e) { skip = 0 }
-        ' "$CODEX_HOME/config.toml" > "$CODEX_HOME/config.toml.new"
-        mv "$CODEX_HOME/config.toml.new" "$CODEX_HOME/config.toml"
-    fi
-    cat "$tmp" >> "$CODEX_HOME/config.toml"
-    rm -f "$tmp"
-    say "     managed block installed"
-fi
+echo "2/3 Installing ${#deduped[@]} plugin(s): ${deduped[*]}"
+for p in "${deduped[@]}"; do
+    echo "    -> codex plugin add ${p}@${MARKETPLACE_NAME}"
+    codex plugin add "${p}@${MARKETPLACE_NAME}"
+done
 
-# ── 5. SDLC_HOME for the orchestrator skill ─────────────────────────────────
-say "5/6 SDLC_HOME pointer -> $CODEX_HOME/sdlc-home"
-run bash -c "printf '%s\n' '$SDLC_HOME' > '$CODEX_HOME/sdlc-home'"
+echo "3/3 Syncing custom agents into ${CODEX_HOME:-$HOME/.codex}/agents/..."
+bash "${REPO_ROOT}/plugins/sdlc/scripts/sync-agents.sh" --dev-root "$REPO_ROOT"
 
-# ── 6. MCP snippets ─────────────────────────────────────────────────────────
-# Codex config.toml has no documented include mechanism, so these cannot be wired
-# in automatically — we resolve the paths and tell the operator what to paste.
-say "6/6 MCP snippets -> $CODEX_HOME/sdlc-mcp/"
-mcp_count=0
-if [ -d "$SDLC_HOME/mcp" ]; then
-    run mkdir -p "$CODEX_HOME/sdlc-mcp"
-    for f in "$SDLC_HOME"/mcp/*.toml; do
-        [ -e "$f" ] || continue
-        if [ "$DRY_RUN" = "1" ]; then
-            say "  [dry-run] resolve $(basename "$f") -> $CODEX_HOME/sdlc-mcp/"
-        else
-            sed "s|__SDLC_HOME__|$SDLC_HOME|g" "$f" > "$CODEX_HOME/sdlc-mcp/$(basename "$f")"
-        fi
-        mcp_count=$((mcp_count + 1))
-    done
-fi
-say "     resolved $mcp_count snippet(s) — paste the ones you need into"
-say "     $CODEX_HOME/config.toml or <project>/.codex/config.toml"
-
-say ""
-say "Done. Verify with: bash $SDLC_HOME/scripts/verify-port.sh"
+echo
+echo "✅ codex-sdlc installed!"
+echo
+echo "Next steps:"
+echo "  1. Start a new Codex session and run \`/hooks\` to review & trust SDLC plugin hooks."
+echo "  2. In your project, run:"
+echo "       \$sdlc:security-init   # Starlark safety rules (.codex/rules/sdlc-safety.rules)"
+echo "       \$sdlc:check-init      # post-pipeline check script (.codex/sdlc-check.sh)"
+echo "       \$sdlc:doctor          # verify stack, agents, safety, and git-flow"
+echo "  3. Start your first pipeline:"
+echo "       \$sdlc:start \"Add subscription billing with Stripe\""

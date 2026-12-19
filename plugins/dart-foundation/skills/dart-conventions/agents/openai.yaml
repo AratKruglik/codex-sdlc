@@ -1,0 +1,7 @@
+interface:
+  display_name: "Dart Conventions"
+  short_description: "Modern Dart idioms for any Dart project (Dart 3+): sound null\u2026"
+  default_prompt: "Use $dart-foundation:dart-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

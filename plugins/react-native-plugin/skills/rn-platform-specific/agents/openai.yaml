@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rn Platform Specific"
+  short_description: "iOS / Android platform-specific code in React Native:\u2026"
+  default_prompt: "Use $react-native-plugin:rn-platform-specific for this task."
+
+policy:
+  allow_implicit_invocation: false

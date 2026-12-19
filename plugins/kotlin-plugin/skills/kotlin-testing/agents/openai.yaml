@@ -1,0 +1,7 @@
+interface:
+  display_name: "Kotlin Testing"
+  short_description: "Testing Kotlin/JVM code: choosing between JUnit 5 (+\u2026"
+  default_prompt: "Use $kotlin-plugin:kotlin-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

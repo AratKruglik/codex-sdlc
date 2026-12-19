@@ -1,0 +1,7 @@
+interface:
+  display_name: "Django Conventions"
+  short_description: "Django web framework conventions: app layout, settings split\u2026"
+  default_prompt: "Use $django-plugin:django-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

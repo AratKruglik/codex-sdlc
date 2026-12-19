@@ -1,0 +1,7 @@
+interface:
+  display_name: "Cargo Tooling"
+  short_description: "Rust project tooling with Cargo: Cargo.toml (package metadata,\u2026"
+  default_prompt: "Use $rust-foundation:cargo-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

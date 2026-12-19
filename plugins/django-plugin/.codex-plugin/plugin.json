@@ -1,0 +1,41 @@
+{
+  "name": "django-plugin",
+  "version": "3.0.0",
+  "description": "Django backend + database stack provider (priority=150). Detects manage.py or Django in pyproject.toml/requirements.txt. Provides django-architect (GPT-6.2 Sol/medium — views, DRF ViewSets, serializers, forms, URLconf, middleware, signals, model definitions, Django templates, DRF API contract for SPA) and django-migrations-specialist (GPT-6.2 Sol/low — model field finalization, indexes/constraints, makemigrations, sqlmigrate review, migrate, verify) agents plus django-conventions and django-orm-patterns skills. Reuses python-foundation skills. Extra database phase after development.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "python",
+    "django",
+    "drf",
+    "djangorestframework",
+    "backend",
+    "database",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Django SDLC Stack",
+    "shortDescription": "Django backend + database stack provider (priority=150)",
+    "longDescription": "Django backend + database stack provider (priority=150). Detects manage.py or Django in pyproject.toml/requirements.txt. Provides django-architect (GPT-6.2 Sol/medium — views, DRF ViewSets, serializers, forms, URLconf, middleware, signals, model definitions, Django templates, DRF API contract for SPA) and django-migrations-specialist (GPT-6.2 Sol/low — model field finalization, indexes/constraints, makemigrations, sqlmigrate review, migrate, verify) agents plus django-conventions and django-orm-patterns skills. Reuses python-foundation skills. Extra database phase after development.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Django feature.",
+      "Run $sdlc:list-stacks to verify Django detection."
+    ]
+  },
+  "skills": "./skills/"
+}

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Go Conventions"
+  short_description: "Go language conventions for any Go codebase: errors as values\u2026"
+  default_prompt: "Use $go-foundation:go-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

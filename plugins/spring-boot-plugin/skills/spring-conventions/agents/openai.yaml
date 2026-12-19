@@ -1,0 +1,7 @@
+interface:
+  display_name: "Spring Conventions"
+  short_description: "Spring Boot coding conventions: REST controller design,\u2026"
+  default_prompt: "Use $spring-boot-plugin:spring-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

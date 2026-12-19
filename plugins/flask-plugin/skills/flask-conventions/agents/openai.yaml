@@ -1,0 +1,7 @@
+interface:
+  display_name: "Flask Conventions"
+  short_description: "Flask web framework conventions: app factory pattern with\u2026"
+  default_prompt: "Use $flask-plugin:flask-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rn Navigation"
+  short_description: "Navigation in React Native \u2014 both React Navigation v7\u2026"
+  default_prompt: "Use $react-native-plugin:rn-navigation for this task."
+
+policy:
+  allow_implicit_invocation: false

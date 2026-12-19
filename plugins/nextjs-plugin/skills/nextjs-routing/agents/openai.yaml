@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nextjs Routing"
+  short_description: "Next.js App Router routing primitives: file-based routes,\u2026"
+  default_prompt: "Use $nextjs-plugin:nextjs-routing for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Dotnet Tooling"
+  short_description: ".NET SDK and NuGet tooling conventions: dotnet CLI commands\u2026"
+  default_prompt: "Use $csharp-foundation:dotnet-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

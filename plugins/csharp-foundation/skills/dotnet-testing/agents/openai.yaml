@@ -1,0 +1,7 @@
+interface:
+  display_name: "Dotnet Testing"
+  short_description: "xUnit, Moq/NSubstitute, FluentAssertions, and coverlet\u2026"
+  default_prompt: "Use $csharp-foundation:dotnet-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Flutter Testing"
+  short_description: "Testing Flutter apps: unit tests for\u2026"
+  default_prompt: "Use $flutter-plugin:flutter-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

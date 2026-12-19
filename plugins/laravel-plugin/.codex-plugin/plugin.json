@@ -1,0 +1,39 @@
+{
+  "name": "laravel-plugin",
+  "version": "3.0.0",
+  "description": "Laravel + Inertia + Vue stack provider for the SDLC marketplace. Registers the Laravel profile via stack.md; substitutes laravel-architect for the development phase and adds an artisan-specialist agent for an extra database phase. Includes laravel-conventions and eloquent-patterns skills, reuses php-foundation shared skills, laravel-boost MCP integration, and a Pint Stop-hook for auto-formatting.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "laravel",
+    "php",
+    "inertia",
+    "vue",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Laravel SDLC Stack",
+    "shortDescription": "Laravel + Inertia + Vue stack provider for the SDLC marketplace",
+    "longDescription": "Laravel + Inertia + Vue stack provider for the SDLC marketplace. Registers the Laravel profile via stack.md; substitutes laravel-architect for the development phase and adds an artisan-specialist agent for an extra database phase. Includes laravel-conventions and eloquent-patterns skills, reuses php-foundation shared skills, laravel-boost MCP integration, and a Pint Stop-hook for auto-formatting.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Laravel feature.",
+      "Run $sdlc:list-stacks to verify Laravel detection."
+    ]
+  },
+  "skills": "./skills/"
+}

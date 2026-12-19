@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sqlalchemy Patterns"
+  short_description: "Flask-specific delta on top of\u2026"
+  default_prompt: "Use $flask-plugin:sqlalchemy-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Python Tooling"
+  short_description: "Python project tooling: pyproject.toml as the single source of\u2026"
+  default_prompt: "Use $python-foundation:python-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

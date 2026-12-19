@@ -1,0 +1,7 @@
+interface:
+  display_name: "Dart Tooling"
+  short_description: "Dart and Flutter project tooling: pubspec.yaml dependency\u2026"
+  default_prompt: "Use $dart-foundation:dart-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

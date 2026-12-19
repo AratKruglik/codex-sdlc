@@ -1,0 +1,7 @@
+interface:
+  display_name: "Build Tooling"
+  short_description: "Maven and Gradle build tool conventions for Java projects:\u2026"
+  default_prompt: "Use $java-foundation:build-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

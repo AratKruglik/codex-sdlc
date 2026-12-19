@@ -1,0 +1,153 @@
+{
+  "schema_version": 2,
+  "description": "Single source of truth for Codex model USD and credit list prices used by hooks/model-usage.sh and hooks/subagent-usage.sh to price measured token usage, and referenced by README.md and pipeline-orchestrator/SKILL.md. Prices are USD per million tokens (Standard speed); credits_per_mtok mirrors the official ChatGPT/Codex credit card. Codex credit billing has no separate cache-write surcharge (cache_write_multiplier = 1.0). `match` is evaluated top to bottom against the lowercased model id; first regex hit wins. Unknown models price as null with pricing_note so a wrong number is never fabricated.",
+  "updated": "2026-12-19",
+  "tiers": {
+    "gpt-6.3-astra": {
+      "input": 8.0,
+      "output": 40.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.05,
+      "credits_input": 200.0,
+      "credits_cached_input": 10.0,
+      "credits_output": 1000.0
+    },
+    "gpt-6-astra": {
+      "input": 10.0,
+      "output": 50.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 250.0,
+      "credits_cached_input": 25.0,
+      "credits_output": 1250.0
+    },
+    "gpt-6.2-sol": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.05,
+      "credits_input": 50.0,
+      "credits_cached_input": 2.5,
+      "credits_output": 250.0
+    },
+    "gpt-6-sol": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 50.0,
+      "credits_cached_input": 5.0,
+      "credits_output": 250.0
+    },
+    "gpt-6.1-terra": {
+      "input": 1.0,
+      "output": 5.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.05,
+      "credits_input": 25.0,
+      "credits_cached_input": 1.25,
+      "credits_output": 125.0
+    },
+    "gpt-6-luna": {
+      "input": 0.10,
+      "output": 0.50,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 2.5,
+      "credits_cached_input": 0.25,
+      "credits_output": 12.5
+    },
+    "gpt-5.6-sol": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 125.0,
+      "credits_cached_input": 12.5,
+      "credits_output": 750.0
+    },
+    "gpt-5.6-terra": {
+      "input": 2.0,
+      "output": 12.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 50.0,
+      "credits_cached_input": 5.0,
+      "credits_output": 300.0
+    },
+    "gpt-5.6-luna": {
+      "input": 0.20,
+      "output": 1.20,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 5.0,
+      "credits_cached_input": 0.5,
+      "credits_output": 30.0
+    },
+    "gpt-5.4": {
+      "input": 2.5,
+      "output": 15.0,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 62.5,
+      "credits_cached_input": 6.25,
+      "credits_output": 375.0
+    },
+    "gpt-5.4-mini": {
+      "input": 0.75,
+      "output": 4.5,
+      "cache_write_multiplier": 1.0,
+      "cache_read_multiplier": 0.10,
+      "credits_input": 18.75,
+      "credits_cached_input": 1.875,
+      "credits_output": 112.5
+    }
+  },
+  "match": [
+    {
+      "pattern": "gpt-6\\.[23]-astra",
+      "tier": "gpt-6.3-astra"
+    },
+    {
+      "pattern": "gpt-6-astra|astra",
+      "tier": "gpt-6-astra"
+    },
+    {
+      "pattern": "gpt-6\\.[12]-sol",
+      "tier": "gpt-6.2-sol"
+    },
+    {
+      "pattern": "gpt-6-sol",
+      "tier": "gpt-6-sol"
+    },
+    {
+      "pattern": "gpt-6\\.1-terra|gpt-6-terra",
+      "tier": "gpt-6.1-terra"
+    },
+    {
+      "pattern": "gpt-6-luna|gpt-6\\.[0-9]-luna",
+      "tier": "gpt-6-luna"
+    },
+    {
+      "pattern": "gpt-5\\.6-sol",
+      "tier": "gpt-5.6-sol"
+    },
+    {
+      "pattern": "gpt-5\\.6-terra",
+      "tier": "gpt-5.6-terra"
+    },
+    {
+      "pattern": "gpt-5\\.6-luna",
+      "tier": "gpt-5.6-luna"
+    },
+    {
+      "pattern": "gpt-5\\.4-mini",
+      "tier": "gpt-5.4-mini"
+    },
+    {
+      "pattern": "gpt-5\\.[45]|gpt-5\\.3-codex|gpt-5\\.2",
+      "tier": "gpt-5.4"
+    }
+  ],
+  "_comment": "Verified against official Codex Pricing documentation (developers.openai.com/codex/codex-manual.md) on 2026-12-19. Standard speed USD usage-based billing: GPT-6.3/6.2 Astra = $8/$0.40/$40 (200/10/1000 credits); GPT-6.2/6.1 Sol = $2/$0.10/$10 (50/2.5/250 credits); GPT-6.1 Terra = $1/$0.05/$5 (25/1.25/125 credits); GPT-6 Luna = $0.10/$0.01/$0.50 (2.5/0.25/12.5 credits)."
+}

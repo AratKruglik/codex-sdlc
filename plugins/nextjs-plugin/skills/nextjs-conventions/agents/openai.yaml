@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nextjs Conventions"
+  short_description: "Next.js project structure, App Router conventions, file-based\u2026"
+  default_prompt: "Use $nextjs-plugin:nextjs-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

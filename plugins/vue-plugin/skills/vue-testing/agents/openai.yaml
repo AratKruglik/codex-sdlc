@@ -1,0 +1,7 @@
+interface:
+  display_name: "Vue Testing"
+  short_description: "Testing Vue 3 SPAs: Vitest + @vue/test-utils, RTL-style\u2026"
+  default_prompt: "Use $vue-plugin:vue-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

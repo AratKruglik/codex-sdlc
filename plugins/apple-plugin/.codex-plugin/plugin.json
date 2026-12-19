@@ -1,0 +1,43 @@
+{
+  "name": "apple-plugin",
+  "version": "3.0.0",
+  "description": "Apple platforms stack provider for the SDLC marketplace (priority=300). Detects an Xcode project or workspace, or a Tuist / XcodeGen manifest, in the project root and claims both backend and frontend aspects, so it wins over swift-plugin on Apple app projects. Native iOS, iPadOS, macOS and watchOS apps in Swift and SwiftUI: Observation, SwiftData, navigation, per-platform skills, widgets and App Intents, Swift Testing / XCUITest. Adds apple-architect agent (GPT-6.2 Sol/medium). Reuses swift-foundation skills.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "swift",
+    "swiftui",
+    "ios",
+    "ipados",
+    "macos",
+    "watchos",
+    "xcode",
+    "swiftdata",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Apple Platforms SDLC Stack",
+    "shortDescription": "Apple platforms stack provider for the SDLC marketplace (priority=300)",
+    "longDescription": "Apple platforms stack provider for the SDLC marketplace (priority=300). Detects an Xcode project or workspace, or a Tuist / XcodeGen manifest, in the project root and claims both backend and frontend aspects, so it wins over swift-plugin on Apple app projects. Native iOS, iPadOS, macOS and watchOS apps in Swift and SwiftUI: Observation, SwiftData, navigation, per-platform skills, widgets and App Intents, Swift Testing / XCUITest. Adds apple-architect agent (GPT-6.2 Sol/medium). Reuses swift-foundation skills.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Apple Platforms feature.",
+      "Run $sdlc:list-stacks to verify Apple Platforms detection."
+    ]
+  },
+  "skills": "./skills/"
+}

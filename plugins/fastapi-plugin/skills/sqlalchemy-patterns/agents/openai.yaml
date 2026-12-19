@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sqlalchemy Patterns"
+  short_description: "FastAPI-specific delta on top of\u2026"
+  default_prompt: "Use $fastapi-plugin:sqlalchemy-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Pipeline Orchestrator"
+  short_description: "Universal SDLC pipeline orchestrator with stack provider\u2026"
+  default_prompt: "Use $sdlc:pipeline-orchestrator for this task."
+
+policy:
+  allow_implicit_invocation: false

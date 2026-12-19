@@ -1,0 +1,7 @@
+interface:
+  display_name: "React Testing"
+  short_description: "Testing React SPAs: React Testing Library + Vitest/Jest for\u2026"
+  default_prompt: "Use $react-plugin:react-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

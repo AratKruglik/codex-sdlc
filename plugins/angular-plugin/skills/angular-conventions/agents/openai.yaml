@@ -1,0 +1,7 @@
+interface:
+  display_name: "Angular Conventions"
+  short_description: "Angular 18-22 project structure, standalone components vs\u2026"
+  default_prompt: "Use $angular-plugin:angular-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

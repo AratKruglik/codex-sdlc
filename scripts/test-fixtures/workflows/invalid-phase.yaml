@@ -1,5 +1,0 @@
-name: bad-phase-object
-phases:
-  - name: ba
-  - name: dev
-    unexpected_key: true

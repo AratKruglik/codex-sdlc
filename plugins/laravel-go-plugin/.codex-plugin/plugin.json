@@ -1,0 +1,41 @@
+{
+  "name": "laravel-go-plugin",
+  "version": "3.0.0",
+  "description": "Laravel for Go backend stack provider for the SDLC marketplace (priority=100). Detects a go.mod that requires go.laravel.com and registers a laravel-go-architect agent (GPT-6.2 Sol/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/go starter (MIT) as a fallback — the project's own .agents/skills/ and .claude/skills/ take precedence. Inertia pages are implemented by inertia-react-plugin (or inertia-vue-plugin). Reuses go-foundation skills.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "laravel",
+    "laravel-go",
+    "go",
+    "golang",
+    "inertia",
+    "backend",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Laravel for Go SDLC Stack",
+    "shortDescription": "Laravel for Go backend stack provider for the SDLC marketplace (priority=100)",
+    "longDescription": "Laravel for Go backend stack provider for the SDLC marketplace (priority=100). Detects a go.mod that requires go.laravel.com and registers a laravel-go-architect agent (GPT-6.2 Sol/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/go starter (MIT) as a fallback — the project's own .agents/skills/ and .claude/skills/ take precedence. Inertia pages are implemented by inertia-react-plugin (or inertia-vue-plugin). Reuses go-foundation skills.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Laravel for Go feature.",
+      "Run $sdlc:list-stacks to verify Laravel for Go detection."
+    ]
+  },
+  "skills": "./skills/"
+}

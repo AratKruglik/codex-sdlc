@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nest Conventions"
+  short_description: "NestJS module structure, dependency injection, lifecycle,\u2026"
+  default_prompt: "Use $nestjs-plugin:nest-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

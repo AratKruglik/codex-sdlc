@@ -1,0 +1,7 @@
+interface:
+  display_name: "React Routing"
+  short_description: "Routing libraries for React SPAs: React Router v6/v7 (most\u2026"
+  default_prompt: "Use $react-plugin:react-routing for this task."
+
+policy:
+  allow_implicit_invocation: false

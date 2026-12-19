@@ -1,0 +1,7 @@
+interface:
+  display_name: "Php Conventions"
+  short_description: "Modern PHP idioms for any PHP project (PHP 8.1+): readonly\u2026"
+  default_prompt: "Use $php-foundation:php-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

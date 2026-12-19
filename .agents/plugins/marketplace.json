@@ -1,20 +1,428 @@
 {
-  "name": "codex-sdlc-marketplace",
+  "name": "sdlc-marketplace",
   "interface": {
-    "displayName": "Codex SDLC"
+    "displayName": "Codex SDLC Marketplace"
   },
   "plugins": [
     {
-      "name": "codex-sdlc",
+      "name": "sdlc",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./plugins/sdlc"
       },
       "policy": {
         "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
+        "authentication": "ON_USE"
       },
-      "category": "Engineering"
+      "category": "Developer Tools"
+    },
+    {
+      "name": "js-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/js-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "nodejs-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nodejs-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "nestjs-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nestjs-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "nextjs-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/nextjs-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "react-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/react-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "vue-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/vue-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "angular-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/angular-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "react-native-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/react-native-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "php-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/php-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "laravel-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/laravel-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "symfony-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/symfony-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "inertia-vue-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/inertia-vue-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "inertia-react-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/inertia-react-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "csharp-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/csharp-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "aspnet-core-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/aspnet-core-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "java-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/java-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "java-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/java-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "spring-boot-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/spring-boot-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "kotlin-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/kotlin-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "python-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/python-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "python-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/python-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "django-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/django-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "fastapi-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fastapi-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "flask-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/flask-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "dart-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/dart-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "dart-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/dart-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "flutter-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/flutter-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "swift-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/swift-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "swift-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/swift-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "apple-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/apple-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "rust-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/rust-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "go-foundation",
+      "source": {
+        "source": "local",
+        "path": "./plugins/go-foundation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "laravel-rust-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/laravel-rust-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "laravel-go-plugin",
+      "source": {
+        "source": "local",
+        "path": "./plugins/laravel-go-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
     }
   ]
 }

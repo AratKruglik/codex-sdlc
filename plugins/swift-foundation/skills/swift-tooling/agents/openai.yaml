@@ -1,0 +1,7 @@
+interface:
+  display_name: "Swift Tooling"
+  short_description: "Swift project tooling: Package.swift manifests (tools version,\u2026"
+  default_prompt: "Use $swift-foundation:swift-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

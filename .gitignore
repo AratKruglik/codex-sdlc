@@ -1,2 +1,12 @@
-__pycache__/
-*.pyc
+.DS_Store
+.claude
+.codex
+.idea
+.vscode
+node_modules
+dist
+build
+memory_assets
+.ai
+docs
+__pycache__

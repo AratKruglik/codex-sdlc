@@ -1,0 +1,7 @@
+interface:
+  display_name: "Python App Conventions"
+  short_description: "Application and library conventions for plain Python projects\u2026"
+  default_prompt: "Use $python-plugin:python-app-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Audit"
+  short_description: "Security review only \u2014 OWASP Top 10 report on the current\u2026"
+  default_prompt: "Use $sdlc:audit for this task."
+
+policy:
+  allow_implicit_invocation: false

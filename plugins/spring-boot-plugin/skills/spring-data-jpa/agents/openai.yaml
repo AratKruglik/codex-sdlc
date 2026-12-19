@@ -1,0 +1,7 @@
+interface:
+  display_name: "Spring Data Jpa"
+  short_description: "Spring Data JPA entity design, repository patterns, query\u2026"
+  default_prompt: "Use $spring-boot-plugin:spring-data-jpa for this task."
+
+policy:
+  allow_implicit_invocation: false

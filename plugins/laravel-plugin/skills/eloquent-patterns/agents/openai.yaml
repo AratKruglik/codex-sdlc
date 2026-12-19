@@ -1,0 +1,7 @@
+interface:
+  display_name: "Eloquent Patterns"
+  short_description: "Eloquent ORM best practices: query builders, scopes,\u2026"
+  default_prompt: "Use $laravel-plugin:eloquent-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nextjs Testing"
+  short_description: "Testing strategies for Next.js: Server Components, Client\u2026"
+  default_prompt: "Use $nextjs-plugin:nextjs-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

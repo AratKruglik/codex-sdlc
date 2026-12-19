@@ -1,0 +1,7 @@
+interface:
+  display_name: "Flutter State Management"
+  short_description: "State management in Flutter apps: detecting the installed\u2026"
+  default_prompt: "Use $flutter-plugin:flutter-state-management for this task."
+
+policy:
+  allow_implicit_invocation: false

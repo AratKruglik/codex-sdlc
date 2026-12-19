@@ -1,0 +1,7 @@
+interface:
+  display_name: "Go Tooling"
+  short_description: "Go project tooling: go.mod (module path, go and toolchain\u2026"
+  default_prompt: "Use $go-foundation:go-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

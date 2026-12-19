@@ -1,0 +1,7 @@
+interface:
+  display_name: "Swift Testing"
+  short_description: "Testing Swift code: Swift Testing (@Suite, @Test, #expect,\u2026"
+  default_prompt: "Use $swift-foundation:swift-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

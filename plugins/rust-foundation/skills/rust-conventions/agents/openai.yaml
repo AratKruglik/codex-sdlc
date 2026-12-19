@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rust Conventions"
+  short_description: "Rust language conventions for any Rust codebase: ownership and\u2026"
+  default_prompt: "Use $rust-foundation:rust-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

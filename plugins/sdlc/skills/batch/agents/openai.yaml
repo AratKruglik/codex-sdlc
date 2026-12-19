@@ -1,0 +1,7 @@
+interface:
+  display_name: "Batch"
+  short_description: "Run SDLC pipelines in parallel for multiple tasks \u2014 decomposes\u2026"
+  default_prompt: "Use $sdlc:batch for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Kotlin Coroutines"
+  short_description: "Kotlin coroutines on the JVM: suspend functions, structured\u2026"
+  default_prompt: "Use $kotlin-plugin:kotlin-coroutines for this task."
+
+policy:
+  allow_implicit_invocation: false

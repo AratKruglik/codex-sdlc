@@ -1,0 +1,7 @@
+interface:
+  display_name: "Python Conventions"
+  short_description: "Modern Python idioms for any Python 3.10+ project: PEP 8\u2026"
+  default_prompt: "Use $python-foundation:python-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

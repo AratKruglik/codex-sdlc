@@ -1,0 +1,7 @@
+interface:
+  display_name: "Discover"
+  short_description: "Desk research on a new-service idea before anything is built \u2014\u2026"
+  default_prompt: "Use $sdlc:discover for this task."
+
+policy:
+  allow_implicit_invocation: false

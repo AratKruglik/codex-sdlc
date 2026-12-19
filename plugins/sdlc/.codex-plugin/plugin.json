@@ -1,0 +1,39 @@
+{
+  "name": "sdlc",
+  "version": "3.0.0",
+  "description": "Universal SDLC orchestrator with stack provider auto-discovery. Owns the pipeline; framework plugins register themselves via stack.md profiles. Git-flow aware: detects the project's branching model and branch-naming convention, classifies the task type, proposes a branch, and targets the PR at the right base. Includes 5 cost-tiered pipeline agents (BA Opus, Dev Sonnet, QA Sonnet with iteration cap, Sec Opus, Docs Haiku). Slash commands: $sdlc:start \"<feature>\", $sdlc:plan (spec and plan, no code), $sdlc:audit (security review only), $sdlc:discover \"<idea>\" (desk research on a new service).",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "sdlc",
+    "orchestrator",
+    "pipeline",
+    "git-flow",
+    "ai-assisted-engineering",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "SDLC Core Orchestrator",
+    "shortDescription": "Universal SDLC orchestrator with stack provider auto-discovery",
+    "longDescription": "Universal SDLC orchestrator with stack provider auto-discovery. Owns the pipeline; framework plugins register themselves via stack.md profiles. Git-flow aware: detects the project's branching model and branch-naming convention, classifies the task type, proposes a branch, and targets the PR at the right base. Includes 5 cost-tiered pipeline agents (BA Opus, Dev Sonnet, QA Sonnet with iteration cap, Sec Opus, Docs Haiku). Slash commands: $sdlc:start \"<feature>\", $sdlc:plan (spec and plan, no code), $sdlc:audit (security review only), $sdlc:discover \"<idea>\" (desk research on a new service).",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to build a feature end to end.",
+      "Run $sdlc:doctor to check stack and safety setup.",
+      "Use $sdlc:plan to write a spec and plan without code."
+    ]
+  },
+  "skills": "./skills/"
+}

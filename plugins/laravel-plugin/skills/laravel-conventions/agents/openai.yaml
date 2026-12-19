@@ -1,0 +1,7 @@
+interface:
+  display_name: "Laravel Conventions"
+  short_description: "Consolidated Laravel project conventions: Action pattern, Form\u2026"
+  default_prompt: "Use $laravel-plugin:laravel-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

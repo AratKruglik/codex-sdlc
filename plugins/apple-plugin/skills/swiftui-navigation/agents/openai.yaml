@@ -1,0 +1,7 @@
+interface:
+  display_name: "Swiftui Navigation"
+  short_description: "Navigation in SwiftUI apps: NavigationStack with value-based\u2026"
+  default_prompt: "Use $apple-plugin:swiftui-navigation for this task."
+
+policy:
+  allow_implicit_invocation: false

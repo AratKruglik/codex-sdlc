@@ -1,0 +1,13 @@
+[
+  "git reset --hard",
+  "git checkout --",
+  "git checkout .",
+  "git stash drop",
+  "git clean",
+  "git restore",
+  "git push --force",
+  "git push -f",
+  "git push --force-with-lease",
+  "gh pr merge",
+  "cat .env"
+]

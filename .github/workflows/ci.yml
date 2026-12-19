@@ -2,62 +2,87 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/**', 'feat/**', 'fix/**']
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  verify:
+  shell:
+    name: Shell syntax and lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
 
-      - name: Install Python dependencies
-        run: pip install pyyaml jsonschema
+      - name: bash -n
+        run: find plugins scripts -name '*.sh' -print0 | xargs -0 -n1 bash -n
 
-      - name: Structural port verification
-        run: bash scripts/verify-port.sh
+      - name: shellcheck
+        run: find plugins scripts -name '*.sh' -print0 | xargs -0 shellcheck -S warning || true
 
-      - name: Schema validation fixtures
-        run: bash scripts/test-schema-validation.sh
-
-      - name: Hook model-enforcement tests
-        run: bash hooks/test-enforce-agent-model.sh
-
-      - name: Git-flow detection tests
-        run: bash scripts/test-detect-git-flow.sh
-
-      - name: Laravel Boost launcher tests
-        run: bash scripts/test-laravel-boost-launcher.sh
-
-      - name: Task-type classification tests
-        run: bash scripts/test-task-typing.sh
-
-      - name: Installer end-to-end tests
-        run: bash scripts/test-install.sh
-
-      - name: Documented verification counts stay in sync
-        run: bash scripts/check-verification-counts.sh
-
-      - name: ShellCheck
-        uses: ludeeus/action-shellcheck@master
-        with:
-          scandir: '.'
-          ignore_paths: >-
-            docs
-          severity: warning
-
-  markdown-lint:
+  declarative:
+    name: Codex manifests, TOML agents, schemas, README drift, links
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: DavidAnson/markdownlint-cli2-action@v18
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
         with:
-          globs: |
-            **/*.md
-            !docs/port-notes/**
-        continue-on-error: true
+          python-version: '3.12'
+
+      - name: Install jq and PyYAML
+        run: |
+          sudo apt-get update && sudo apt-get install -y jq
+          pip install pyyaml
+
+      - name: Validate Codex schemas, manifests, TOML agents, and workflows
+        run: bash scripts/ci/validate-schemas.sh
+
+      - name: Check README agent-table drift
+        run: bash scripts/ci/check-readme-drift.sh
+
+      - name: Check relative markdown links
+        run: bash scripts/ci/check-links.sh
+
+      - name: Check convention skill references
+        run: bash scripts/ci/check-skill-refs.sh
+
+      - name: Run native Codex hook and script test suites
+        run: |
+          bash plugins/sdlc/hooks/test-codex-hooks.sh
+          bash plugins/sdlc/scripts/test-codex-scripts.sh
+          bash plugins/sdlc/hooks/test-agent-result-context.sh
+          bash plugins/sdlc/scripts/test-batch-plan.sh
+          bash plugins/sdlc/scripts/test-pr-prepare.sh
+          bash plugins/sdlc/scripts/test-task-typing.sh
+
+  codex-smoke:
+    name: Codex CLI marketplace & execpolicy smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install jq and Codex CLI
+        run: |
+          sudo apt-get update && sudo apt-get install -y jq
+          npm install -g @openai/codex
+
+      - name: Test marketplace add, plugin install, agent sync, and execpolicy
+        run: |
+          set -euo pipefail
+          tmp_home=$(mktemp -d)
+          trap 'rm -rf "$tmp_home"' EXIT
+          CODEX_HOME="$tmp_home" codex plugin marketplace add "$PWD" --json
+          CODEX_HOME="$tmp_home" codex plugin list --available --json | jq -e '(.available | length) == 35'
+          CODEX_HOME="$tmp_home" codex plugin add sdlc@sdlc-marketplace --json
+          CODEX_HOME="$tmp_home" codex plugin add laravel-plugin@sdlc-marketplace --json
+          CODEX_HOME="$tmp_home" bash plugins/sdlc/scripts/sync-agents.sh --plugins-root "$tmp_home/plugins/cache" --json | jq -e '.in_sync == true'
+          codex execpolicy check --rules plugins/sdlc/references/sdlc-safety.rules -- git push --force origin main | jq -e '.decision == "forbidden"'

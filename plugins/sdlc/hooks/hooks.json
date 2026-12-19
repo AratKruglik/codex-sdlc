@@ -1,0 +1,137 @@
+{
+  "description": "Core Codex SDLC lifecycle hooks: model/reasoning enforcement, PostModelRequest exact token telemetry, commit/env/config guards, handoff validation, Stop post-check guard, and UserPromptSubmit run-plan fast path.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/enforce-agent-model.sh\" ]; then exec bash \"$r/hooks/enforce-agent-model.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/enforce-agent-model.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"allow\\\"}}\"'",
+            "statusMessage": "Enforcing SDLC agent model and reasoning tier",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/dispatch-log.sh\" ]; then exec bash \"$r/hooks/dispatch-log.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/dispatch-log.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/pre-commit-guard.sh\" ]; then exec bash \"$r/hooks/pre-commit-guard.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/pre-commit-guard.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "statusMessage": "Checking commit and .env safety guards",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; s=\"\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/config-protection.sh\" ]; then s=\"$r/hooks/config-protection.sh\"; elif [ -f \"${PWD}/plugins/sdlc/hooks/config-protection.sh\" ]; then s=\"${PWD}/plugins/sdlc/hooks/config-protection.sh\"; fi; if [ -n \"$s\" ]; then exec bash \"$s\" \".codex/config.toml\" \".codex/hooks.json\" \".codex/rules/*\" \".codex/sdlc-check.sh\" \".codex/sdlc.local.yaml\" \".codex/hooks/*\"; fi; exit 0'",
+            "statusMessage": "Checking protected Codex config files",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/model-usage.sh\" ]; then exec bash \"$r/hooks/model-usage.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/model-usage.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/dispatch-log.sh\" ]; then exec bash \"$r/hooks/dispatch-log.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/dispatch-log.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/subagent-usage.sh\" ]; then exec bash \"$r/hooks/subagent-usage.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/subagent-usage.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/phase-output-guard.sh\" ]; then exec bash \"$r/hooks/phase-output-guard.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/phase-output-guard.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "statusMessage": "Validating phase handoff contract",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/session-start-stack-cache.sh\" ]; then exec bash \"$r/hooks/session-start-stack-cache.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/session-start-stack-cache.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/session-start-run-context.sh\" ]; then exec bash \"$r/hooks/session-start-run-context.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/session-start-run-context.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/user-prompt-run-plan.sh\" ]; then exec bash \"$r/hooks/user-prompt-run-plan.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/user-prompt-run-plan.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "statusMessage": "Precomputing SDLC run plan",
+            "additionalContextLimit": 10000,
+            "timeout": 25
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/agent-result-context.sh\" ]; then exec bash \"$r/hooks/agent-result-context.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/agent-result-context.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; if [ -n \"$r\" ] && [ -f \"$r/hooks/post-check-guard.sh\" ]; then exec bash \"$r/hooks/post-check-guard.sh\"; fi; f=\"${PWD}/plugins/sdlc/hooks/post-check-guard.sh\"; if [ -f \"$f\" ]; then exec bash \"$f\"; fi; exit 0'",
+            "statusMessage": "Verifying Step 4 post-pipeline checks completed",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "_comment": "Hooks for spring-boot-plugin. PostToolUse: apply Spotless to the project when the build file declares it, run through sdlc/hooks/run-tool.sh (local wrapper first, then a running Docker Compose service, skipped silently when neither works or no pom.xml/build.gradle exists). PreToolUse: config protection. SubagentStop: batched compile after the architect — one entry per build tool (./mvnw, ./gradlew), each skipped when its wrapper is absent — resolved the same way.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; bs=\\\\; r=\"${r//\"$bs\"//}\"; ex=\"\"; if [ -n \"$r\" ]; then for c in \"$r/../sdlc/hooks/extract-edited-files.sh\" \"$r/../../sdlc/${r##*/}/hooks/extract-edited-files.sh\" \"$r\"/../../sdlc/*/hooks/extract-edited-files.sh; do if [ -f \"$c\" ] && [ ! -e \"${c%/hooks/*}/.orphaned_at\" ]; then ex=\"$c\"; break; fi; done; fi; if [ -z \"$ex\" ] && [ -f \"${PWD}/plugins/sdlc/hooks/extract-edited-files.sh\" ]; then ex=\"${PWD}/plugins/sdlc/hooks/extract-edited-files.sh\"; fi; [ -n \"$ex\" ] || exit 0; files=$(bash \"$ex\" 2>/dev/null); [ -n \"$files\" ] || exit 0; while IFS= read -r f; do [ -n \"$f\" ] || continue; case \"$f\" in *.java) s=$(bash -c 'n=run-tool.sh; r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; bs=\\\\; r=\"${r//\"$bs\"//}\"; s=\"\"; if [ -n \"$r\" ]; then for c in \"$r/../sdlc/hooks/$n\" \"$r/../../sdlc/${r##*/}/hooks/$n\" \"$r\"/../../sdlc/*/hooks/\"$n\"; do if [ -f \"$c\" ] && [ ! -e \"${c%/hooks/*}/.orphaned_at\" ]; then s=\"$c\"; break; fi; done; fi; if [ -z \"$s\" ] && [ -f \"${PWD}/plugins/sdlc/hooks/$n\" ]; then s=\"${PWD}/plugins/sdlc/hooks/$n\"; fi; printf %s \"$s\"'); [ -n \"$s\" ] || continue; [ -f pom.xml ] && grep -q 'spotless' pom.xml 2>/dev/null && bash \"$s\" --lang java --quiet -- ./mvnw -q spotless:apply -Dspotless.check.skip=true; [ -f build.gradle.kts ] && grep -q 'spotless' build.gradle.kts 2>/dev/null && bash \"$s\" --lang java --quiet -- ./gradlew -q spotlessApply; [ -f build.gradle ] && grep -q 'spotless' build.gradle 2>/dev/null && bash \"$s\" --lang java --quiet -- ./gradlew -q spotlessApply; continue;; esac done <<< \"$files\"; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'n=config-protection.sh; r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; bs=\\\\; r=\"${r//\"$bs\"//}\"; s=\"\"; if [ -n \"$r\" ]; then for c in \"$r/../sdlc/hooks/$n\" \"$r/../../sdlc/${r##*/}/hooks/$n\" \"$r\"/../../sdlc/*/hooks/\"$n\"; do if [ -f \"$c\" ] && [ ! -e \"${c%/hooks/*}/.orphaned_at\" ]; then s=\"$c\"; break; fi; done; fi; if [ -z \"$s\" ] && [ -f \"${PWD}/plugins/sdlc/hooks/$n\" ]; then s=\"${PWD}/plugins/sdlc/hooks/$n\"; fi; if [ -n \"$s\" ]; then exec bash \"$s\" 'checkstyle.xml' '.editorconfig'; fi; exit 0'",
+            "description": "Protect this stack's tooling config (checkstyle.xml;.editorconfig) from being edited mid-run to make a diff pass. Denies only while an sdlc run state file is fresh and task_type is not chore; silent otherwise.",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "spring-boot-architect",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'n=post-implement-check.sh; r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; bs=\\\\; r=\"${r//\"$bs\"//}\"; s=\"\"; if [ -n \"$r\" ]; then for c in \"$r/../sdlc/hooks/$n\" \"$r/../../sdlc/${r##*/}/hooks/$n\" \"$r\"/../../sdlc/*/hooks/\"$n\"; do if [ -f \"$c\" ] && [ ! -e \"${c%/hooks/*}/.orphaned_at\" ]; then s=\"$c\"; break; fi; done; fi; if [ -z \"$s\" ] && [ -f \"${PWD}/plugins/sdlc/hooks/$n\" ]; then s=\"${PWD}/plugins/sdlc/hooks/$n\"; fi; if [ -n \"$s\" ]; then exec bash \"$s\" --lang java -- ./mvnw -q compile; fi; exit 0'",
+            "description": "Batched post-implement check (Maven projects): runs `./mvnw -q compile` once after this stack's architect finishes and relays failures to the orchestrator as a retry hint. Resolved through hooks/_runner-lib.sh: local install first, then a running compose service; silent when java does not apply to the project, the tool is absent in both places, or no run is active. A no-op when the project has no ./mvnw wrapper, so the Maven and Gradle entries never both run.",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "bash -c 'n=post-implement-check.sh; r=\"${PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT:-}}\"; bs=\\\\; r=\"${r//\"$bs\"//}\"; s=\"\"; if [ -n \"$r\" ]; then for c in \"$r/../sdlc/hooks/$n\" \"$r/../../sdlc/${r##*/}/hooks/$n\" \"$r\"/../../sdlc/*/hooks/\"$n\"; do if [ -f \"$c\" ] && [ ! -e \"${c%/hooks/*}/.orphaned_at\" ]; then s=\"$c\"; break; fi; done; fi; if [ -z \"$s\" ] && [ -f \"${PWD}/plugins/sdlc/hooks/$n\" ]; then s=\"${PWD}/plugins/sdlc/hooks/$n\"; fi; if [ -n \"$s\" ]; then exec bash \"$s\" --lang java -- ./gradlew -q compileJava; fi; exit 0'",
+            "description": "Batched post-implement check (Gradle projects): runs `./gradlew -q compileJava` once after this stack's architect finishes and relays failures to the orchestrator as a retry hint. Resolved through hooks/_runner-lib.sh: local install first, then a running compose service; silent when java does not apply to the project, the tool is absent in both places, or no run is active. A no-op when the project has no ./gradlew wrapper, so the Gradle and Maven entries never both run.",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nextjs Data Fetching"
+  short_description: "Data fetching, caching, and revalidation patterns in Next.js\u2026"
+  default_prompt: "Use $nextjs-plugin:nextjs-data-fetching for this task."
+
+policy:
+  allow_implicit_invocation: false

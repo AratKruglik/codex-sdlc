@@ -1,0 +1,7 @@
+interface:
+  display_name: "Dart Testing"
+  short_description: "Testing pure Dart code with package:test: file layout,\u2026"
+  default_prompt: "Use $dart-foundation:dart-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

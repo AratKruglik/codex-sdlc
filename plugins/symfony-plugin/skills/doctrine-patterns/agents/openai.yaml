@@ -1,0 +1,7 @@
+interface:
+  display_name: "Doctrine Patterns"
+  short_description: "Doctrine ORM best practices for Symfony: entity mapping as\u2026"
+  default_prompt: "Use $symfony-plugin:doctrine-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

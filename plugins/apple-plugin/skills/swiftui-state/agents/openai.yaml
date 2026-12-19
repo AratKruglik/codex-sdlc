@@ -1,0 +1,7 @@
+interface:
+  display_name: "Swiftui State"
+  short_description: "State and data flow in SwiftUI apps: Observation (@Observable,\u2026"
+  default_prompt: "Use $apple-plugin:swiftui-state for this task."
+
+policy:
+  allow_implicit_invocation: false

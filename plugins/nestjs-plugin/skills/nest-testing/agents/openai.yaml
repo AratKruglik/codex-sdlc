@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nest Testing"
+  short_description: "NestJS testing patterns: Test.createTestingModule for\u2026"
+  default_prompt: "Use $nestjs-plugin:nest-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

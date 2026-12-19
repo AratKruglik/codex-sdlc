@@ -1,0 +1,7 @@
+interface:
+  display_name: "Flutter Navigation"
+  short_description: "Navigation in Flutter apps: detecting go_router / auto_route /\u2026"
+  default_prompt: "Use $flutter-plugin:flutter-navigation for this task."
+
+policy:
+  allow_implicit_invocation: false

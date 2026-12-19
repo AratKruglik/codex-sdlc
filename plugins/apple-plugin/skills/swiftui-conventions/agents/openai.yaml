@@ -1,0 +1,7 @@
+interface:
+  display_name: "Swiftui Conventions"
+  short_description: "SwiftUI conventions for Apple apps: app and scene structure,\u2026"
+  default_prompt: "Use $apple-plugin:swiftui-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

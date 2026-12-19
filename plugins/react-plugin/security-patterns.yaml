@@ -1,0 +1,6 @@
+patterns:
+  - rule_name: react_dangerous_html
+    substrings: ["dangerouslySetInnerHTML"]
+    paths: ["**/*.tsx", "**/*.jsx", "**/*.ts", "**/*.js"]
+    exclude_paths: ["**/*.test.*", "**/*.spec.*"]
+    reminder: "dangerouslySetInnerHTML bypasses React's XSS protection. Sanitize with DOMPurify before use, or restructure to use React elements."

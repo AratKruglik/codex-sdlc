@@ -1,0 +1,39 @@
+{
+  "name": "nodejs-plugin",
+  "version": "3.0.0",
+  "description": "Node.js backend stack provider for SDLC marketplace. Adds node-architect agent and node-conventions skill for Express/Fastify/Koa/Hapi/Hono projects (detected by the framework dependency; a framework-less Node service runs with --stack=nodejs). Reuses TypeScript and npm skills from js-foundation. Composes with frontend plugins (react, vue, angular) via aspect resolution.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "nodejs",
+    "express",
+    "fastify",
+    "koa",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Node.js SDLC Stack",
+    "shortDescription": "Node.js backend stack provider for SDLC marketplace",
+    "longDescription": "Node.js backend stack provider for SDLC marketplace. Adds node-architect agent and node-conventions skill for Express/Fastify/Koa/Hapi/Hono projects (detected by the framework dependency; a framework-less Node service runs with --stack=nodejs). Reuses TypeScript and npm skills from js-foundation. Composes with frontend plugins (react, vue, angular) via aspect resolution.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Node.js feature.",
+      "Run $sdlc:list-stacks to verify Node.js detection."
+    ]
+  },
+  "skills": "./skills/"
+}

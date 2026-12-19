@@ -1,0 +1,7 @@
+interface:
+  display_name: "Plan"
+  short_description: "Documentation and a work plan for a feature without writing\u2026"
+  default_prompt: "Use $sdlc:plan for this task."
+
+policy:
+  allow_implicit_invocation: false

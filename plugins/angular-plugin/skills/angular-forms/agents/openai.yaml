@@ -1,0 +1,7 @@
+interface:
+  display_name: "Angular Forms"
+  short_description: "Angular forms: Reactive Forms (preferred \u2014 typed\u2026"
+  default_prompt: "Use $angular-plugin:angular-forms for this task."
+
+policy:
+  allow_implicit_invocation: false

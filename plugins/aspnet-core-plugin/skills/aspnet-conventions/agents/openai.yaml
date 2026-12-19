@@ -1,0 +1,7 @@
+interface:
+  display_name: "Aspnet Conventions"
+  short_description: "ASP.NET Core web framework conventions: Minimal API vs MVC\u2026"
+  default_prompt: "Use $aspnet-core-plugin:aspnet-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Security Init"
+  short_description: "Materialize stack-specific security-patterns.yaml and\u2026"
+  default_prompt: "Use $sdlc:security-init for this task."
+
+policy:
+  allow_implicit_invocation: false

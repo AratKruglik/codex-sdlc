@@ -1,0 +1,7 @@
+interface:
+  display_name: "Composer Tooling"
+  short_description: "Composer conventions for any PHP project: dependency\u2026"
+  default_prompt: "Use $php-foundation:composer-tooling for this task."
+
+policy:
+  allow_implicit_invocation: false

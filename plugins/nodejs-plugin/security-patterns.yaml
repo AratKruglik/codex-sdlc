@@ -1,0 +1,12 @@
+patterns:
+  - rule_name: node_sql_string_concat
+    regex: "(?:query|execute|raw)\\s*\\([^)]*(?:\\+|\\$\\{)[^)]*(?:req\\.|params\\.|body\\.|query\\.)"
+    paths: ["**/*.js", "**/*.ts"]
+    exclude_paths: ["**/*.test.*", "**/*.spec.*"]
+    reminder: "SQL built by string concatenation/interpolation with request data enables SQL injection. Use parameterized queries or an ORM's query builder."
+
+  - rule_name: node_unsafe_eval
+    substrings: ["eval("]
+    paths: ["**/*.js", "**/*.ts", "**/*.mjs"]
+    exclude_paths: ["**/*.test.*", "**/*.spec.*", "**/webpack*", "**/rollup*", "**/vite*"]
+    reminder: "eval() executes arbitrary strings — code injection risk. Refactor to use static logic or real isolation (isolated-vm, a separate process, or a container) — in-process sandboxes such as vm2 are not safe for untrusted code."

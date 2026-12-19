@@ -1,0 +1,7 @@
+interface:
+  display_name: "Typescript Patterns"
+  short_description: "TypeScript discipline for any JavaScript/TypeScript project\u2026"
+  default_prompt: "Use $js-foundation:typescript-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

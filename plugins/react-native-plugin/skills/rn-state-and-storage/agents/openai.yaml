@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rn State And Storage"
+  short_description: "State management and storage choice in React Native. State\u2026"
+  default_prompt: "Use $react-native-plugin:rn-state-and-storage for this task."
+
+policy:
+  allow_implicit_invocation: false

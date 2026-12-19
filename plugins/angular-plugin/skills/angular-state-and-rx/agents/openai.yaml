@@ -1,0 +1,7 @@
+interface:
+  display_name: "Angular State And Rx"
+  short_description: "State management for Angular 18-22: signals\u2026"
+  default_prompt: "Use $angular-plugin:angular-state-and-rx for this task."
+
+policy:
+  allow_implicit_invocation: false

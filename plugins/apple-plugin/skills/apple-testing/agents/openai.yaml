@@ -1,0 +1,7 @@
+interface:
+  display_name: "Apple Testing"
+  short_description: "Testing Apple apps: what to unit-test in a SwiftUI app\u2026"
+  default_prompt: "Use $apple-plugin:apple-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

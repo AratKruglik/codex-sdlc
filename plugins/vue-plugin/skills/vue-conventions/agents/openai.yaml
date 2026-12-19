@@ -1,0 +1,7 @@
+interface:
+  display_name: "Vue Conventions"
+  short_description: "Vue 3 SFC structure, Composition API + <script setup>, file\u2026"
+  default_prompt: "Use $vue-plugin:vue-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

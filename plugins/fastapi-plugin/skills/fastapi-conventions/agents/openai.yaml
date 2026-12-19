@@ -1,0 +1,7 @@
+interface:
+  display_name: "Fastapi Conventions"
+  short_description: "FastAPI web framework conventions: APIRouter with\u2026"
+  default_prompt: "Use $fastapi-plugin:fastapi-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

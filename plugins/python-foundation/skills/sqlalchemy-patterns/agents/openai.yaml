@@ -1,0 +1,7 @@
+interface:
+  display_name: "Sqlalchemy Patterns"
+  short_description: "Framework-agnostic SQLAlchemy 2.0 core shared by\u2026"
+  default_prompt: "Use $python-foundation:sqlalchemy-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

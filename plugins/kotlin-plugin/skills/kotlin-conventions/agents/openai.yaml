@@ -1,0 +1,7 @@
+interface:
+  display_name: "Kotlin Conventions"
+  short_description: "Idiomatic Kotlin for JVM projects: null safety without !!, val\u2026"
+  default_prompt: "Use $kotlin-plugin:kotlin-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

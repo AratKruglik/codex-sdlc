@@ -1,0 +1,42 @@
+{
+  "name": "aspnet-core-plugin",
+  "version": "3.0.0",
+  "description": "ASP.NET Core backend + database stack provider (priority=100, detects appsettings.json). Provides aspnet-core-architect (GPT-6.2 Sol/medium — Minimal API / MVC, DTOs, FluentValidation, DI, Options, authorization, HTTPS/HSTS, EF Core stubs) and efcore-specialist (GPT-6.2 Sol/low — Fluent API config, migrations, indexes). Adds aspnet-conventions and efcore-patterns skills, dotnet format PostToolUse hook. Reuses csharp-foundation skills. Designs the API contract for SPA frontend plugins.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "csharp",
+    "dotnet",
+    "aspnet",
+    "aspnetcore",
+    "efcore",
+    "webapi",
+    "backend",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "ASP.NET Core SDLC Stack",
+    "shortDescription": "ASP.NET Core backend + database stack provider (priority=100, detects appsettings.json)",
+    "longDescription": "ASP.NET Core backend + database stack provider (priority=100, detects appsettings.json). Provides aspnet-core-architect (GPT-6.2 Sol/medium — Minimal API / MVC, DTOs, FluentValidation, DI, Options, authorization, HTTPS/HSTS, EF Core stubs) and efcore-specialist (GPT-6.2 Sol/low — Fluent API config, migrations, indexes). Adds aspnet-conventions and efcore-patterns skills, dotnet format PostToolUse hook. Reuses csharp-foundation skills. Designs the API contract for SPA frontend plugins.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a ASP.NET Core feature.",
+      "Run $sdlc:list-stacks to verify ASP.NET Core detection."
+    ]
+  },
+  "skills": "./skills/"
+}

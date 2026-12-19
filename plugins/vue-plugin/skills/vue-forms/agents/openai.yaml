@@ -1,0 +1,7 @@
+interface:
+  display_name: "Vue Forms"
+  short_description: "Vue 3 form patterns: native v-model, vee-validate + zod (most\u2026"
+  default_prompt: "Use $vue-plugin:vue-forms for this task."
+
+policy:
+  allow_implicit_invocation: false

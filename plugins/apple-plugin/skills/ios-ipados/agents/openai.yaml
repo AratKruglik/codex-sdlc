@@ -1,0 +1,7 @@
+interface:
+  display_name: "Ios Ipados"
+  short_description: "iPhone and iPad specifics for Apple apps: device families and\u2026"
+  default_prompt: "Use $apple-plugin:ios-ipados for this task."
+
+policy:
+  allow_implicit_invocation: false

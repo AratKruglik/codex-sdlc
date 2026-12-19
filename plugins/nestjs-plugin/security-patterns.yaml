@@ -1,0 +1,12 @@
+patterns:
+  - rule_name: nestjs_sql_string_concat
+    regex: "(?:query|createQueryBuilder|getRepository).*(?:\\+|\\$\\{)[^;]*(?:req\\.|params\\.|body\\.|dto\\.)"
+    paths: ["**/*.ts"]
+    exclude_paths: ["**/*.spec.ts"]
+    reminder: "SQL built by string interpolation with DTO/param data enables SQL injection. Use TypeORM parameterized queries or QueryBuilder with setParameter()."
+
+  - rule_name: nestjs_unsafe_eval
+    substrings: ["eval("]
+    paths: ["**/*.ts"]
+    exclude_paths: ["**/*.spec.ts"]
+    reminder: "eval() executes arbitrary code. Refactor to a static approach or a safe sandbox."

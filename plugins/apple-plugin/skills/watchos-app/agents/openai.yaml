@@ -1,0 +1,7 @@
+interface:
+  display_name: "Watchos App"
+  short_description: "watchOS app specifics: single-target SwiftUI watch apps\u2026"
+  default_prompt: "Use $apple-plugin:watchos-app for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rn Conventions"
+  short_description: "React Native project structure, Expo vs bare workflow\u2026"
+  default_prompt: "Use $react-native-plugin:rn-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,10 @@
+name: default
+description: Canonical SDLC pipeline — business analysis through documentation, with QA and security running in parallel.
+
+phases:
+  - business_analysis
+  - development
+  - parallel:
+      - qa
+      - security
+  - documentation

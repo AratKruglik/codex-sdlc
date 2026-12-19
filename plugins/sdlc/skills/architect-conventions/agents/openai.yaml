@@ -1,0 +1,7 @@
+interface:
+  display_name: "Architect Conventions"
+  short_description: "Shared conventions for every SDLC development-phase architect\u2026"
+  default_prompt: "Use $sdlc:architect-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false

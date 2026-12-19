@@ -1,0 +1,7 @@
+interface:
+  display_name: "Rn Testing"
+  short_description: "Testing React Native: Jest with jest-expo / react-native\u2026"
+  default_prompt: "Use $react-native-plugin:rn-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

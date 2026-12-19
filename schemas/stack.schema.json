@@ -1,14 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/AratKruglik/codex-sdlc/schemas/stack.schema.json",
+  "$id": "https://github.com/ROLIQUE/claude-plugins/schemas/stack.schema.json",
   "title": "Stack Profile Frontmatter",
-  "description": "Schema for the YAML frontmatter of stacks/<stack>.md profiles in codex-sdlc.",
+  "description": "Schema for the YAML frontmatter of plugins/<name>/stack.md files. The frontmatter is extracted from between the first --- markers and validated as a JSON object.",
   "type": "object",
-  "required": [
-    "stack",
-    "priority",
-    "detect"
-  ],
+  "required": ["stack", "priority", "detect"],
   "additionalProperties": false,
   "properties": {
     "stack": {
@@ -28,51 +24,28 @@
       "type": "array",
       "description": "Aspects this profile owns. Determines per-aspect winner resolution.",
       "items": {
-        "enum": [
-          "backend",
-          "frontend",
-          "database",
-          "infra",
-          "testing",
-          "messaging"
-        ]
+        "enum": ["backend", "frontend", "database", "infra", "testing", "messaging"]
       },
       "uniqueItems": true,
       "minItems": 0,
       "maxItems": 6
     },
-    "source_plugin": {
-      "type": "string",
-      "description": "Name of the plugin this profile shipped from, for provenance/debugging. Not used by detection or resolution logic."
-    },
     "detect": {
       "type": "object",
       "description": "Auto-detect rules. Use `any` for OR, `all` for AND.",
       "oneOf": [
-        {
-          "required": [
-            "any"
-          ]
-        },
-        {
-          "required": [
-            "all"
-          ]
-        }
+        { "required": ["any"] },
+        { "required": ["all"] }
       ],
       "properties": {
         "any": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/detectRule"
-          },
+          "items": { "$ref": "#/$defs/detectRule" },
           "minItems": 1
         },
         "all": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/detectRule"
-          },
+          "items": { "$ref": "#/$defs/detectRule" },
           "minItems": 1
         }
       },
@@ -85,21 +58,17 @@
         {
           "type": "string",
           "description": "Wildcard '*' for vanilla profiles only.",
-          "enum": [
-            "*"
-          ]
+          "enum": ["*"]
         },
         {
           "type": "object",
           "properties": {
             "file_exists": {
               "type": "string",
-              "description": "Path (relative to project root) that must exist."
+              "description": "Path (relative to project root) that must exist. A glob starting with **/ matches a file by name up to 4 levels deep; any other glob (*.xcodeproj) matches a file or directory in the root only."
             }
           },
-          "required": [
-            "file_exists"
-          ],
+          "required": ["file_exists"],
           "additionalProperties": false
         },
         {
@@ -107,24 +76,15 @@
           "properties": {
             "file_contains": {
               "type": "object",
-              "required": [
-                "path",
-                "pattern"
-              ],
+              "required": ["path", "pattern"],
               "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "pattern": {
-                  "type": "string"
-                }
+                "path": { "type": "string" },
+                "pattern": { "type": "string" }
               },
               "additionalProperties": false
             }
           },
-          "required": [
-            "file_contains"
-          ],
+          "required": ["file_contains"],
           "additionalProperties": false
         }
       ]

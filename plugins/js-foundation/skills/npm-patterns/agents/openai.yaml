@@ -1,0 +1,7 @@
+interface:
+  display_name: "Npm Patterns"
+  short_description: "Package management discipline for any JavaScript/TypeScript\u2026"
+  default_prompt: "Use $js-foundation:npm-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

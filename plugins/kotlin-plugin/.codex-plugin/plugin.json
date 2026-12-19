@@ -1,0 +1,41 @@
+{
+  "name": "kotlin-plugin",
+  "version": "3.0.0",
+  "description": "Kotlin/JVM backend stack provider for the SDLC marketplace (priority=120). Detects the Kotlin JVM plugin in Gradle or Maven build files. Adds kotlin-architect agent (GPT-6.2 Sol/medium) for Kotlin libraries, CLIs and services (Ktor, plain JVM), plus kotlin-conventions, kotlin-coroutines and kotlin-testing skills (JUnit 5 / Kotest, MockK, runTest). Beats java-plugin (100); spring-boot-plugin (150) still wins on Spring projects. Reuses java-foundation build tooling.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "homepage": "https://github.com/AratKruglik/codex-sdlc",
+  "repository": "https://github.com/AratKruglik/codex-sdlc",
+  "license": "MIT",
+  "keywords": [
+    "kotlin",
+    "jvm",
+    "gradle",
+    "ktor",
+    "coroutines",
+    "backend",
+    "sdlc",
+    "stack-provider",
+    "codex"
+  ],
+  "interface": {
+    "displayName": "Kotlin SDLC Stack",
+    "shortDescription": "Kotlin/JVM backend stack provider for the SDLC marketplace (priority=120)",
+    "longDescription": "Kotlin/JVM backend stack provider for the SDLC marketplace (priority=120). Detects the Kotlin JVM plugin in Gradle or Maven build files. Adds kotlin-architect agent (GPT-6.2 Sol/medium) for Kotlin libraries, CLIs and services (Ktor, plain JVM), plus kotlin-conventions, kotlin-coroutines and kotlin-testing skills (JUnit 5 / Kotest, MockK, runTest). Beats java-plugin (100); spring-boot-plugin (150) still wins on Spring projects. Reuses java-foundation build tooling.",
+    "developerName": "Oleksii Kruhlyk",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/AratKruglik/codex-sdlc",
+    "defaultPrompt": [
+      "Use $sdlc:start to implement a Kotlin feature.",
+      "Run $sdlc:list-stacks to verify Kotlin detection."
+    ]
+  },
+  "skills": "./skills/"
+}

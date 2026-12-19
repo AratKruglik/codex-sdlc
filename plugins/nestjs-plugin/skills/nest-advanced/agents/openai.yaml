@@ -1,0 +1,7 @@
+interface:
+  display_name: "Nest Advanced"
+  short_description: "GraphQL, WebSockets, and microservices patterns for NestJS.\u2026"
+  default_prompt: "Use $nestjs-plugin:nest-advanced for this task."
+
+policy:
+  allow_implicit_invocation: false

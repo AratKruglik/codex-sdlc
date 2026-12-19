@@ -1,0 +1,7 @@
+interface:
+  display_name: "React State Management"
+  short_description: "State management decision tree for React SPAs:\u2026"
+  default_prompt: "Use $react-plugin:react-state-management for this task."
+
+policy:
+  allow_implicit_invocation: false

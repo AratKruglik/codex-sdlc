@@ -1,0 +1,7 @@
+interface:
+  display_name: "Django Orm Patterns"
+  short_description: "Django ORM patterns: model definitions, field types, model\u2026"
+  default_prompt: "Use $django-plugin:django-orm-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

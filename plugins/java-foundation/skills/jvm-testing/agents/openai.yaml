@@ -1,0 +1,7 @@
+interface:
+  display_name: "Jvm Testing"
+  short_description: "JUnit 5, Mockito, AssertJ, and Testcontainers patterns for any\u2026"
+  default_prompt: "Use $java-foundation:jvm-testing for this task."
+
+policy:
+  allow_implicit_invocation: false

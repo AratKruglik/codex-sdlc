@@ -1,0 +1,7 @@
+interface:
+  display_name: "Efcore Patterns"
+  short_description: "Entity Framework Core patterns for ASP.NET Core projects:\u2026"
+  default_prompt: "Use $aspnet-core-plugin:efcore-patterns for this task."
+
+policy:
+  allow_implicit_invocation: false

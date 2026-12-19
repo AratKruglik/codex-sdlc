@@ -1,0 +1,7 @@
+interface:
+  display_name: "Flutter Conventions"
+  short_description: "Flutter project structure and widget conventions: app vs\u2026"
+  default_prompt: "Use $flutter-plugin:flutter-conventions for this task."
+
+policy:
+  allow_implicit_invocation: false
