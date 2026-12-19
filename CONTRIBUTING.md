@@ -24,7 +24,7 @@ plugins/<stack>-plugin/
 ## 2. Manifest Contract (`.codex-plugin/plugin.json`)
 
 - `name` must match the folder name (kebab-case).
-- `version` must be strict semver (e.g. `"3.0.0"`).
+- `version` must be strict semver (e.g. `"2.0.0"`).
 - Include `author`, `interface` (`displayName`, `shortDescription`, `longDescription`, `developerName`, `category`, `capabilities`, `defaultPrompt`), and `skills: "./skills/"` (only when `skills/` contains at least one `SKILL.md`).
 - **Do not** include a `hooks` key inside `.codex-plugin/plugin.json` — Codex auto-discovers `hooks/hooks.json` from the plugin root, and OpenAI's plugin validator rejects unknown manifest keys.
 

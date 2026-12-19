@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AratKruglik/codex-sdlc/releases/latest"><img src="https://img.shields.io/badge/release-v3.0.0-10A37F" alt="Release v3.0.0"></a>
+  <a href="https://github.com/AratKruglik/codex-sdlc/releases/latest"><img src="https://img.shields.io/badge/release-v2.0.0-10A37F" alt="Release v2.0.0"></a>
   <img src="https://img.shields.io/badge/OpenAI%20Codex-plugin%20marketplace-10A37F" alt="OpenAI Codex plugin marketplace">
   <img src="https://img.shields.io/badge/plugins-35-4A8BF5" alt="35 plugins">
   <img src="https://img.shields.io/badge/stacks-25-4A8BF5" alt="25 stack plugins">
@@ -36,7 +36,7 @@ Multi-stack AI-assisted SDLC pipelines for **OpenAI Codex** (CLI & Desktop App),
 
 Built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline while framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v3.0.0** — **35 native Codex plugins**: 1 core (`sdlc`) + 9 shared foundation libraries + 25 framework stack providers (7 JS/TS + 4 PHP/Laravel/Symfony/Inertia + 2 Laravel for Rust/Go + 4 JVM/.NET + 4 Python + 2 Dart/Flutter + 2 Swift/Apple), shipping **37 TOML custom agents** and **117 Codex skills**.
+**v2.0.0** — **35 native Codex plugins**: 1 core (`sdlc`) + 9 shared foundation libraries + 25 framework stack providers (7 JS/TS + 4 PHP/Laravel/Symfony/Inertia + 2 Laravel for Rust/Go + 4 JVM/.NET + 4 Python + 2 Dart/Flutter + 2 Swift/Apple), shipping **37 TOML custom agents** and **117 Codex skills**.
 
 **Safe to leave running:** irreversible commands (`git reset --hard`, force-push, `gh pr merge`, direct `.env` reads) are blocked pre-spawn by native Codex **Starlark `prefix_rule`** files (`.codex/rules/sdlc-safety.rules`) verified with `codex execpolicy check`; QA writes failing acceptance tests from the spec before the architect writes code; a `Stop` hook will not let a run end without post-pipeline checks (`05-post-checks.md`); the PR records decisions, risk and a revert plan, and a human merges it. `$sdlc:doctor` audits the entire setup — see [Safety Setup for Unattended Runs](#safety-setup-for-unattended-runs).
 
@@ -462,7 +462,7 @@ All **35 plugins** are registered in [`.agents/plugins/marketplace.json`](.agent
 
 ## Differences from `claude-sdlc`
 
-| Area | `claude-sdlc` v3.0.0 | `codex-sdlc` v3.0.0 |
+| Area | `claude-sdlc` v3.0.0 | `codex-sdlc` v2.0.0 |
 |---|---|---|
 | **Marketplace & Manifests** | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json` | `.agents/plugins/marketplace.json`, `.codex-plugin/plugin.json` (passes OpenAI `validate_plugin.py`) |
 | **Custom Agents** | `agents/*.md` auto-loaded by plugin | `agents/*.toml` synced to `~/.codex/agents/` via `$sdlc:sync-agents` |

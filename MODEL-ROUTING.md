@@ -28,7 +28,7 @@ Verified against official OpenAI Codex Pricing (`developers.openai.com/codex/cod
 
 ### Why tiering matters *more* on Codex
 
-| Ratio | Claude Code (`claude-sdlc` v3.0.0) | OpenAI Codex (`codex-sdlc` v3.0.0) |
+| Ratio | Claude Code (`claude-sdlc` v3.0.0) | OpenAI Codex (`codex-sdlc` v2.0.0) |
 |---|---|---|
 | Flagship : Balanced | Opus $5 : Sonnet $2 = **2.5×** | Astra $8 : Sol $2 = **4.0×** |
 | Balanced : Fast | Sonnet $2 : Haiku $1 = **2.0×** | Sol $2 : Luna $0.10 = **20.0×** |

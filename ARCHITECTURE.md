@@ -100,7 +100,7 @@ codex-sdlc/
 
 ## 3. Key Harness Adaptations: Claude Code → Codex
 
-| Subsystem | Claude Code (`claude-sdlc` v3.0.0) | OpenAI Codex (`codex-sdlc` v3.0.0) |
+| Subsystem | Claude Code (`claude-sdlc` v3.0.0) | OpenAI Codex (`codex-sdlc` v2.0.0) |
 |---|---|---|
 | **Marketplace** | `.claude-plugin/marketplace.json`, `/plugin marketplace add` | `.agents/plugins/marketplace.json`, `codex plugin marketplace add` |
 | **Plugin Manifest** | `.claude-plugin/plugin.json` (with `hooks`, `dependencies`, `userConfig`) | `.codex-plugin/plugin.json` (strict OpenAI ingestion schema; `hooks/hooks.json` auto-discovered) |

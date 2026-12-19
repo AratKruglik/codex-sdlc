@@ -3,9 +3,9 @@
 All notable changes to the Codex SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
-## [3.0.0-codex] — 2026-12-19 — Full OpenAI Codex Port (from `claude-sdlc` v3.0.0)
+## [2.0.0] — 2026-12-19 — Native Multi-Plugin Codex Marketplace (Port of `claude-sdlc` v3.0.0)
 
-Complete native port of all 35 plugins, 25 stack providers, 37 custom agents, 117 skills, and lifecycle guards from `AratKruglik/claude-sdlc` v3.0.0 to the OpenAI Codex harness:
+Major release upgrading `codex-sdlc` from the v1.0.0 monolithic single-plugin layout (with duplicated `*_plan.toml` agents) to a full native 35-plugin OpenAI Codex marketplace ported from `AratKruglik/claude-sdlc` v3.0.0:
 
 - **Marketplace & manifests:** `.agents/plugins/marketplace.json` and 35 `.codex-plugin/plugin.json` manifests validated against OpenAI's official `validate_plugin.py` ingestion contract; `hooks/hooks.json` auto-discovered from plugin roots.
 - **Custom TOML agents:** All 37 agents ported to Codex `.toml` definitions (`plugins/*/agents/*.toml`) with `[features] shell_tool = false` on read-only agents (`business-analyst`, `product-researcher`, `security-analyst`) and `$sdlc:sync-agents` (`scripts/sync-agents.sh`) to materialize them safely into `~/.codex/agents/`.
